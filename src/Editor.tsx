@@ -1,3 +1,4 @@
+import DateTimeField from "./DateTimeField";
 import JournalWriting from "./JournalWriting";
 import Pressable from "./SoundPressable";
 import React, { useEffect, useRef, useState } from "react";
@@ -137,7 +138,7 @@ export default function Editor({
         !Number.isFinite(Date.parse(date)) ||
         new Date(date).toISOString().slice(0, 10) !== date
       )
-        throw new Error("Enter a valid date in YYYY-MM-DD format.");
+        throw new Error("Choose a valid date.");
       if (mode === "journal") {
         if (!title.trim() && !body.trim())
           throw new Error("Write a few words before saving your entry.");
@@ -182,7 +183,7 @@ export default function Editor({
           !/^([01]\d|2[0-3]):[0-5]\d$/.test(start) ||
           !/^([01]\d|2[0-3]):[0-5]\d$/.test(end)
         )
-          throw new Error("Use 24-hour times, for example 08:00 and 17:00.");
+          throw new Error("Choose a valid clock-in and clock-out time.");
         const a = Date.parse(`${date}T${start}:00+08:00`);
         let b = Date.parse(`${date}T${end}:00+08:00`);
         if (b <= a) b += 86400000;
@@ -311,8 +312,8 @@ export default function Editor({
             contentContainerStyle={{ padding: 24 }}
           >
             {mode !== "setup" && (
-              <Field
-                label="Date · YYYY-MM-DD"
+              <DateTimeField
+                label="Date"
                 value={date}
                 onChange={setDate}
                 t={t}
@@ -375,14 +376,16 @@ export default function Editor({
                   Times use Asia/Manila. Clock-out earlier than clock-in means
                   the following day.
                 </Text>
-                <Field
-                  label="Clock in · 24-hour HH:MM"
+                <DateTimeField
+                  mode="time"
+                  label="Clock in"
                   value={start}
                   onChange={setStart}
                   t={t}
                 />
-                <Field
-                  label="Clock out · 24-hour HH:MM"
+                <DateTimeField
+                  mode="time"
+                  label="Clock out"
                   value={end}
                   onChange={setEnd}
                   t={t}

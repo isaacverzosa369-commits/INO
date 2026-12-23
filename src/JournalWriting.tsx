@@ -1,3 +1,4 @@
+import DateTimeField from "./DateTimeField";
 import React from "react";
 import {
   KeyboardAvoidingView,
@@ -127,27 +128,13 @@ export default function JournalWriting({
               flexGrow: 1,
             }}
           >
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
-            >
-              <Text style={[s.small, { fontSize: 11 }]}>ENTRY DATE</Text>
-              <TextInput
-                accessibilityLabel="Date / YYYY-MM-DD"
-                value={date}
-                onChangeText={onDate}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={t.muted}
-                style={{
-                  fontFamily: font.regular,
-                  color: t.text,
-                  fontSize: 16,
-                  borderBottomWidth: 1,
-                  borderColor: t.border,
-                  padding: 8,
-                  minWidth: 140,
-                }}
-              />
-            </View>
+            <DateTimeField
+              label="Entry date"
+              value={date}
+              onChange={onDate}
+              t={t}
+              disabled={saving}
+            />
             <TextInput
               accessibilityLabel="Title"
               value={title}

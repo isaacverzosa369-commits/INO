@@ -1,3 +1,4 @@
+import WorkspaceSkeleton from "./WorkspaceSkeleton";
 import Pressable from "./SoundPressable";
 import { AppState } from "react-native";
 import * as Linking from "expo-linking";
@@ -314,6 +315,7 @@ export default function InoApp() {
       </Pressable>
     );
   };
+  if (!ready && !error) return <WorkspaceSkeleton t={t} />;
   if (!ready)
     return (
       <View

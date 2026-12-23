@@ -10,12 +10,12 @@ test("full feature cards overlap and narrow like the reference", async ({
   const tour = page.locator(".product-tour");
   await expect(tour).toHaveAttribute("data-stacked", "true");
   const first = page.locator("#feature-card-attendance"),
-    last = page.locator("#feature-card-expenses");
+    last = page.locator("#feature-card-calendar");
   const initial = (await first.boundingBox())!.width;
   expect(initial).toBeGreaterThan(1100);
   const target = await page
-    .locator("#feature-expenses")
-    .evaluate((e) => e.getBoundingClientRect().top + scrollY - 144);
+    .locator("#feature-calendar")
+    .evaluate((e) => e.getBoundingClientRect().top + scrollY - 160);
   await page.evaluate(
     (y) => window.scrollTo({ top: y, behavior: "instant" }),
     target,
@@ -24,16 +24,14 @@ test("full feature cards overlap and narrow like the reference", async ({
     .poll(async () => (await first.boundingBox())!.width / initial)
     .toBeLessThan(0.94);
   await expect
-    .poll(async () => Math.abs((await last.boundingBox())!.y - 144))
+    .poll(async () => Math.abs((await last.boundingBox())!.y - 160))
     .toBeLessThan(3);
   await expect
     .poll(async () => Math.abs((await first.boundingBox())!.y - 112))
     .toBeLessThan(3);
   await page.screenshot({ path: "artifacts/full-card-stack-desktop.png" });
-  const links = page.getByRole("navigation", { name: "Explore INO features" });
-  await expect(
-    links.getByRole("link", { name: "Expenses", exact: true }),
-  ).toHaveAttribute("aria-current", "step");
+  await expect(tour.locator(".tour-tabs")).toHaveCount(0);
+  await expect(page.locator(".feature-card")).toHaveCount(4);
   const back = await page
     .locator("#feature-attendance")
     .evaluate((e) => e.getBoundingClientRect().top + scrollY - 360);
@@ -47,14 +45,9 @@ test("full feature cards overlap and narrow like the reference", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(tour).not.toHaveAttribute("data-stacked", "true");
   await expect(first).toHaveCSS("position", "relative");
-  await links.getByRole("link", { name: "Journal", exact: true }).click();
-  await expect
-    .poll(async () =>
-      Math.abs((await page.locator("#feature-journal").boundingBox())!.y - 128),
-    )
-    .toBeLessThan(8);
-  await expect(page.locator("#feature-card-journal")).toContainText(
-    "A day worth keeping.",
+  await page.locator("#feature-card-calendar").scrollIntoViewIfNeeded();
+  await expect(page.locator("#feature-card-calendar")).toContainText(
+    "A month in view.",
   );
   await page.waitForFunction(
     () => document.documentElement.scrollWidth <= innerWidth,
@@ -68,17 +61,13 @@ test("reduced motion keeps every feature card readable without stacking", async 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".feature-card")).toHaveCount(3);
+  await expect(page.locator(".feature-card")).toHaveCount(4);
   await expect(page.locator(".feature-card").first()).toHaveCSS(
     "position",
     "relative",
   );
-  await page
-    .getByRole("navigation", { name: "Explore INO features" })
-    .getByRole("link", { name: "Journal", exact: true })
-    .click();
-  await expect(page.locator("#feature-card-journal")).toContainText(
-    "A day worth keeping.",
+  await expect(page.locator("#feature-card-calendar")).toContainText(
+    "A month in view.",
   );
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
 });

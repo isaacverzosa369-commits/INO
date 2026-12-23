@@ -1,8 +1,10 @@
+import CalendarFeaturePreview from "./CalendarFeaturePreview";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Check,
   Clock3,
+  CalendarDays,
   FileText,
   NotebookPen,
   Wallet,
@@ -37,10 +39,18 @@ const tour = [
     detail: "One less thing to keep in your head.",
     number: "03",
   },
+  {
+    id: "calendar",
+    label: "Calendar",
+    icon: CalendarDays,
+    title: "See the days come together.",
+    copy: "See your attendance, journal entries, and expenses on one calendar. Choose a day to revisit the hours and moments you recorded.",
+    detail: "Your internship, one day at a time.",
+    number: "04",
+  },
 ];
 
 export default function WebsiteTour() {
-  const [selected, setSelected] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let disposed = false;
@@ -82,7 +92,7 @@ export default function WebsiteTour() {
             gsap.set(cards, { transformOrigin: "50% 0%" });
             cards.slice(0, -1).forEach((card, i) => {
               gsap.to(card, {
-                scale: 1 - 0.035 * (cards.length - i - 1),
+                scale: 1 - (0.07 / (cards.length - 1)) * (cards.length - i - 1),
                 ease: "none",
                 scrollTrigger: {
                   trigger: markers[i + 1],
@@ -93,14 +103,6 @@ export default function WebsiteTour() {
                 },
               });
             });
-            markers.forEach((marker, i) =>
-              ScrollTrigger.create({
-                trigger: marker,
-                start: () => "top " + (232 + i * 16),
-                onEnter: () => setSelected(i),
-                onLeaveBack: () => setSelected(Math.max(0, i - 1)),
-              }),
-            );
           }, host);
           ScrollTrigger.refresh();
         };
@@ -131,21 +133,7 @@ export default function WebsiteTour() {
   return (
     <div className="product-tour" ref={root}>
       <style>{tourStackCss}</style>
-      <nav className="tour-tabs" aria-label="Explore INO features">
-        {tour.map((item, index) => (
-          <a
-            key={item.id}
-            id={"tab-" + item.id}
-            href={"#feature-" + item.id}
-            aria-current={selected === index ? "step" : undefined}
-            onClick={() => setSelected(index)}
-          >
-            <item.icon size={17} />
-            <span>{item.label}</span>
-            <span className="tab-number">{item.number}</span>
-          </a>
-        ))}
-      </nav>
+
       <div className="tour-stack-list">
         {tour.map((item, index) => (
           <React.Fragment key={item.id}>
@@ -284,7 +272,7 @@ function FeaturePreview({ selected }: { selected: number }) {
             <Check size={14} /> A little progress, documented.
           </div>
         </div>
-      ) : (
+      ) : selected === 2 ? (
         <div className="expenses-example">
           <div className="example-heading">
             <div>
@@ -331,6 +319,8 @@ function FeaturePreview({ selected }: { selected: number }) {
             ))}
           </div>
         </div>
+      ) : (
+        <CalendarFeaturePreview />
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("GSAP cards stack on scroll and restore normal tabs on small screens", async ({
+test("full feature cards overlap and narrow like the reference", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -9,53 +9,77 @@ test("GSAP cards stack on scroll and restore normal tabs on small screens", asyn
   await page.goto("/");
   const tour = page.locator(".product-tour");
   await expect(tour).toHaveAttribute("data-stacked", "true");
-  const start = await tour.evaluate(
-    (e) => e.getBoundingClientRect().top + scrollY - 110,
-  );
+  const first = page.locator("#feature-card-attendance"),
+    last = page.locator("#feature-card-expenses");
+  const initial = (await first.boundingBox())!.width;
+  expect(initial).toBeGreaterThan(1100);
+  const target = await page
+    .locator("#feature-expenses")
+    .evaluate((e) => e.getBoundingClientRect().top + scrollY - 144);
   await page.evaluate(
     (y) => window.scrollTo({ top: y, behavior: "instant" }),
-    start + 900,
+    target,
   );
+  await expect
+    .poll(async () => (await first.boundingBox())!.width / initial)
+    .toBeLessThan(0.94);
+  await expect
+    .poll(async () => Math.abs((await last.boundingBox())!.y - 144))
+    .toBeLessThan(3);
+  await expect
+    .poll(async () => Math.abs((await first.boundingBox())!.y - 112))
+    .toBeLessThan(3);
+  await page.screenshot({ path: "artifacts/full-card-stack-desktop.png" });
+  const links = page.getByRole("navigation", { name: "Explore INO features" });
   await expect(
-    page.getByRole("tab", { name: "Journal", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("heading", {
-      name: "Keep the lessons, not just the hours.",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: "artifacts/gsap-stack-desktop.png" });
-  await page.getByRole("tab", { name: "Expenses", exact: true }).click();
-  await expect(
-    page.getByRole("tab", { name: "Expenses", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("tabpanel", { name: "Expenses", exact: true }),
-  ).toContainText("Know where it goes.");
+    links.getByRole("link", { name: "Expenses", exact: true }),
+  ).toHaveAttribute("aria-current", "step");
+  const back = await page
+    .locator("#feature-attendance")
+    .evaluate((e) => e.getBoundingClientRect().top + scrollY - 360);
+  await page.evaluate(
+    (y) => window.scrollTo({ top: y, behavior: "instant" }),
+    back,
+  );
+  await expect
+    .poll(async () => (await first.boundingBox())!.width / initial)
+    .toBeGreaterThan(0.995);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(tour).not.toHaveAttribute("data-stacked", "true");
-  await expect(page.locator(".pin-spacer")).toHaveCount(0);
-  await page.getByRole("tab", { name: "Attendance", exact: true }).click();
-  await expect(
-    page.getByRole("tabpanel", { name: "Attendance", exact: true }),
-  ).toContainText("Time well spent.");
+  await expect(first).toHaveCSS("position", "relative");
+  await links.getByRole("link", { name: "Journal", exact: true }).click();
+  await expect
+    .poll(async () =>
+      Math.abs((await page.locator("#feature-journal").boundingBox())!.y - 128),
+    )
+    .toBeLessThan(8);
+  await expect(page.locator("#feature-card-journal")).toContainText(
+    "A day worth keeping.",
+  );
   await page.waitForFunction(
     () => document.documentElement.scrollWidth <= innerWidth,
   );
+  await page.screenshot({ path: "artifacts/full-card-mobile.png" });
   expect(errors).toEqual([]);
 });
-test("reduced motion keeps feature tabs immediate and unpinned", async ({
+test("reduced motion keeps every feature card readable without stacking", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("tab", { name: "Journal", exact: true }).click();
-  await expect(
-    page.getByRole("tab", { name: "Journal", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".feature-card")).toHaveCount(3);
+  await expect(page.locator(".feature-card").first()).toHaveCSS(
+    "position",
+    "relative",
+  );
+  await page
+    .getByRole("navigation", { name: "Explore INO features" })
+    .getByRole("link", { name: "Journal", exact: true })
+    .click();
+  await expect(page.locator("#feature-card-journal")).toContainText(
+    "A day worth keeping.",
+  );
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
 });
 test("DM Sans is used on homepage, login, workspace, and printed reports", async ({

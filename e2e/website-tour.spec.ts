@@ -4,18 +4,23 @@ test("product tour, guide, and FAQs work with mouse and keyboard", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Journal", exact: false }).click();
+  const features = page.getByRole("navigation", {
+    name: "Explore INO features",
+  });
+  await features.getByRole("link", { name: "Journal", exact: true }).click();
   await expect(
     page.getByRole("heading", {
       name: "Keep the lessons, not just the hours.",
     }),
   ).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: /Expenses/ })).toBeFocused();
+  await features.getByRole("link", { name: "Journal", exact: true }).focus();
+  await page.keyboard.press("Tab");
   await expect(
-    page
-      .getByRole("tabpanel", { name: "Expenses" })
-      .getByText("₱435", { exact: false }),
+    features.getByRole("link", { name: "Expenses", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.locator("#feature-card-expenses").getByText("₱435", { exact: false }),
   ).toBeVisible();
   await page.getByRole("tab", { name: /Log your first day/ }).click();
   await expect(page.locator("#lesson-panel")).toContainText(

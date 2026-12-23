@@ -7,7 +7,6 @@ import {
   NotebookPen,
   Wallet,
 } from "lucide-react-native";
-import type { ScrollTrigger } from "gsap/ScrollTrigger";
 import { mascots } from "./mascots";
 import { tourStackCss } from "./tourStackStyles";
 const tour = [
@@ -42,9 +41,7 @@ const tour = [
 
 export default function WebsiteTour() {
   const [selected, setSelected] = useState(0);
-  const active = tour[selected];
   const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<ScrollTrigger | null>(null);
   useEffect(() => {
     let disposed = false;
     let media:
@@ -54,71 +51,74 @@ export default function WebsiteTour() {
         import("gsap"),
         import("gsap/ScrollTrigger"),
       ]);
+      await document.fonts.ready;
       if (disposed || !root.current) return;
       gsap.registerPlugin(ScrollTrigger);
       const host = root.current;
-      media = gsap.matchMedia();
-      media.add(
-        "(min-width: 900px) and (min-height: 800px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          host.dataset.stacked = "true";
-          const stage = host.querySelector<HTMLElement>(".tour-stage")!;
-          const cards = Array.from(
-            host.querySelectorAll<HTMLElement>(".tour-card"),
-          );
-          const ctx = gsap.context(() => {
-            gsap.set(cards, { transformOrigin: "50% 0%" });
-            gsap.set(cards.slice(1), { yPercent: 110 });
-            const timeline = gsap.timeline({
-              scrollTrigger: {
-                id: "ino-feature-stack",
-                trigger: host,
-                start: "top 110px",
-                end: () => "+=" + Math.max(1100, window.innerHeight * 1.8),
-                pin: stage,
-                pinSpacing: true,
-                scrub: 0.45,
-                invalidateOnRefresh: true,
-                onUpdate: (self) => {
-                  const index = Math.min(2, Math.round(self.progress * 2));
-                  setSelected((current) =>
-                    current === index ? current : index,
-                  );
-                },
-              },
-            });
-            timeline
-              .to(
-                cards[0],
-                { scale: 0.95, y: -8, opacity: 0.6, duration: 1, ease: "none" },
-                0,
-              )
-              .to(
-                cards[1],
-                { yPercent: 0, y: 16, duration: 1, ease: "none" },
-                0,
-              )
-              .to(
-                cards[1],
-                { scale: 0.97, y: 8, opacity: 0.7, duration: 1, ease: "none" },
-                1,
-              )
-              .to(
-                cards[2],
-                { yPercent: 0, y: 32, duration: 1, ease: "none" },
-                1,
-              );
-            trigger.current = timeline.scrollTrigger!;
-          }, host);
-          return () => {
-            trigger.current = null;
-            ctx.revert();
-            delete host.dataset.stacked;
-          };
-        },
+      const cards = Array.from(
+        host.querySelectorAll<HTMLElement>(".feature-card"),
       );
-      await document.fonts.ready;
-      if (!disposed) ScrollTrigger.refresh();
+      const markers = Array.from(
+        host.querySelectorAll<HTMLElement>(".feature-card-anchor"),
+      );
+      media = gsap.matchMedia();
+      media.add("screen and (prefers-reduced-motion: no-preference)", () => {
+        let ctx: ReturnType<typeof gsap.context> | undefined;
+        let enabled = false;
+        let frame = 0;
+        const configure = () => {
+          frame = 0;
+          const fits = cards.every(
+            (card, i) =>
+              card.offsetHeight <= window.innerHeight - (112 + i * 16) - 24,
+          );
+          if (fits === enabled) return;
+          ctx?.revert();
+          delete host.dataset.stacked;
+          enabled = fits;
+          if (!fits) return;
+          host.dataset.stacked = "true";
+          ctx = gsap.context(() => {
+            gsap.set(cards, { transformOrigin: "50% 0%" });
+            cards.slice(0, -1).forEach((card, i) => {
+              gsap.to(card, {
+                scale: 1 - 0.035 * (cards.length - i - 1),
+                ease: "none",
+                scrollTrigger: {
+                  trigger: markers[i + 1],
+                  start: "top bottom-=60",
+                  end: () => "top " + (112 + (i + 1) * 16),
+                  scrub: 0.35,
+                  invalidateOnRefresh: true,
+                },
+              });
+            });
+            markers.forEach((marker, i) =>
+              ScrollTrigger.create({
+                trigger: marker,
+                start: () => "top " + (232 + i * 16),
+                onEnter: () => setSelected(i),
+                onLeaveBack: () => setSelected(Math.max(0, i - 1)),
+              }),
+            );
+          }, host);
+          ScrollTrigger.refresh();
+        };
+        const schedule = () => {
+          if (!frame) frame = requestAnimationFrame(configure);
+        };
+        const resize = new ResizeObserver(schedule);
+        cards.forEach((card) => resize.observe(card));
+        window.addEventListener("resize", schedule);
+        configure();
+        return () => {
+          cancelAnimationFrame(frame);
+          resize.disconnect();
+          window.removeEventListener("resize", schedule);
+          ctx?.revert();
+          delete host.dataset.stacked;
+        };
+      });
     };
     void setup().catch((error) =>
       console.error("Feature animation could not start.", error),
@@ -126,92 +126,66 @@ export default function WebsiteTour() {
     return () => {
       disposed = true;
       media?.revert();
-      trigger.current = null;
     };
   }, []);
-  const select = (index: number) => {
-    const st = trigger.current;
-    if (st) {
-      window.scrollTo({
-        top: st.start + (st.end - st.start) * (index / 2) + 1,
-        behavior: "smooth",
-      });
-    } else setSelected(index);
-  };
   return (
     <div className="product-tour" ref={root}>
       <style>{tourStackCss}</style>
-      <div className="tour-stage">
-        <div
-          className="tour-tabs"
-          role="tablist"
-          aria-label="Explore INO features"
-        >
-          {tour.map((item, index) => (
-            <button
-              key={item.id}
-              id={"tab-" + item.id}
-              type="button"
-              role="tab"
-              aria-selected={index === selected}
-              aria-controls="feature-panel"
-              tabIndex={index === selected ? 0 : -1}
-              onClick={() => select(index)}
-              onKeyDown={(event) => {
-                const next =
-                  event.key === "ArrowRight"
-                    ? (index + 1) % tour.length
-                    : event.key === "ArrowLeft"
-                      ? (index + tour.length - 1) % tour.length
-                      : event.key === "Home"
-                        ? 0
-                        : event.key === "End"
-                          ? tour.length - 1
-                          : undefined;
-                if (next !== undefined) {
-                  event.preventDefault();
-                  select(next);
-                  document.getElementById("tab-" + tour[next].id)?.focus();
-                }
-              }}
+      <nav className="tour-tabs" aria-label="Explore INO features">
+        {tour.map((item, index) => (
+          <a
+            key={item.id}
+            id={"tab-" + item.id}
+            href={"#feature-" + item.id}
+            aria-current={selected === index ? "step" : undefined}
+            onClick={() => setSelected(index)}
+          >
+            <item.icon size={17} />
+            <span>{item.label}</span>
+            <span className="tab-number">{item.number}</span>
+          </a>
+        ))}
+      </nav>
+      <div className="tour-stack-list">
+        {tour.map((item, index) => (
+          <React.Fragment key={item.id}>
+            <div
+              className="feature-card-anchor"
+              id={"feature-" + item.id}
+              style={{ scrollMarginTop: 16 + index * 16 }}
+              aria-hidden="true"
+            />
+            <article
+              className={"feature-card feature-card--" + item.id}
+              id={"feature-card-" + item.id}
+              aria-labelledby={"feature-title-" + item.id}
+              style={{ top: 112 + index * 16, zIndex: index + 1 }}
             >
-              <item.icon size={17} />
-              <span>{item.label}</span>
-              <span className="tab-number">{item.number}</span>
-            </button>
-          ))}
-        </div>
-        <div
-          className="tour-panel"
-          id="feature-panel"
-          role="tabpanel"
-          aria-labelledby={"tab-" + active.id}
-        >
-          <div className="tour-story" key={active.id}>
-            <h3>{active.title}</h3>
-            <p>{active.copy}</p>
-            <span className="tour-detail">
-              <Check size={16} />
-              {active.detail}
-            </span>
-            <div className="tour-scroll-cue">
-              Scroll to explore <span>{active.number} / 03</span>
-            </div>
-          </div>
-          <div className="tour-deck">
-            {tour.map((item, index) => (
-              <div
-                key={item.id}
-                className="tour-card"
-                aria-hidden={selected !== index}
-                inert={selected !== index}
-                style={{ zIndex: index + 1 }}
-              >
+              <div className="tour-story">
+                <div className="feature-card-label">
+                  <item.icon size={18} />
+                  <span>
+                    {item.number} / {item.label}
+                  </span>
+                </div>
+                <h3 id={"feature-title-" + item.id}>{item.title}</h3>
+                <div className="feature-card-description">
+                  <p>{item.copy}</p>
+                  <span className="tour-detail">
+                    <Check size={16} />
+                    {item.detail}
+                  </span>
+                </div>
+              </div>
+              <div className="feature-card-visual">
                 <FeaturePreview selected={index} />
               </div>
-            ))}
-          </div>
-        </div>
+            </article>
+            {index < tour.length - 1 && (
+              <div className="feature-card-gap" aria-hidden="true" />
+            )}
+          </React.Fragment>
+        ))}
       </div>
       <div className="tour-bottom">
         <FileText size={16} />

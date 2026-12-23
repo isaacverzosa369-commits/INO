@@ -42,7 +42,17 @@ if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))
   fail(
     "Release builds require a modern sb_publishable_ key. Never use a secret or service-role key.",
   );
+const allowedPublicVariables = new Set([
+  "EXPO_PUBLIC_SUPABASE_URL",
+  "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "EXPO_PUBLIC_IOS_STORE_URL",
+  "EXPO_PUBLIC_ANDROID_STORE_URL",
+]);
 for (const [name, value] of Object.entries(config)) {
+  if (name.startsWith("EXPO_PUBLIC_") && !allowedPublicVariables.has(name))
+    fail(
+      `Unapproved public configuration variable: ${name}. Review it before bundling.`,
+    );
   if (
     name.startsWith("EXPO_PUBLIC_") &&
     (/SECRET|PRIVATE|SERVICE_ROLE|PASSWORD|ACCESS_TOKEN/.test(name) ||

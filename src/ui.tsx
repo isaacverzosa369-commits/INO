@@ -25,16 +25,16 @@ export const themes = {
     tint: "#2B2B2B",
   },
   light: {
-    bg: "#F7F7F7",
+    bg: "#F6F6F4",
     surface: "#FFFFFF",
     raised: "#F0F0F0",
     text: "#171717",
     muted: "#626262",
-    border: "#E3E3E3",
+    border: "#E5E5E1",
     inverse: "#FFFFFF",
     accent: "#171717",
     action: "#171717",
-    tint: "#ECECEC",
+    tint: "#ECECE8",
   },
 };
 export type Theme = typeof themes.dark;
@@ -43,13 +43,13 @@ export const font = {
     Platform.OS === "ios"
       ? "System"
       : Platform.OS === "web"
-        ? '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+        ? "DMSans_400Regular"
         : "DMSans_400Regular",
   medium:
     Platform.OS === "ios"
       ? "System"
       : Platform.OS === "web"
-        ? '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+        ? "DMSans_500Medium"
         : "DMSans_500Medium",
   bold: "DMSans_600SemiBold",
 };
@@ -172,7 +172,7 @@ export function Button({
       style={({ pressed, hovered }: any) => ({
         minHeight: small ? 44 : 48,
         paddingHorizontal: kind === "quiet" ? 4 : 18,
-        borderRadius: 18,
+        borderRadius: 16,
         flexDirection: "row",
         gap: 9,
         alignItems: "center",
@@ -355,7 +355,7 @@ export function styles(t: Theme) {
     body: { fontFamily: font.regular, fontSize: 15, color: t.text },
     small: { fontFamily: font.regular, fontSize: 13, color: t.muted },
     title: {
-      fontFamily: font.regular,
+      fontFamily: font.bold,
       fontSize: 36,
       fontWeight: "600",
       color: t.text,
@@ -373,10 +373,10 @@ export function styles(t: Theme) {
       backgroundColor: t.surface,
       borderWidth: 1,
       borderColor: t.border,
-      borderRadius: 22,
-      padding: 22,
+      borderRadius: 25,
+      padding: 24,
       shadowColor: "#000000",
-      shadowOpacity: t === themes.dark ? 0.12 : 0.035,
+      shadowOpacity: t === themes.dark ? 0.12 : 0.025,
       shadowRadius: 20,
       shadowOffset: { width: 0, height: 6 },
     },
@@ -423,8 +423,8 @@ export function styles(t: Theme) {
       alignItems: "center",
       gap: 12,
       paddingHorizontal: 14,
-      minHeight: 46,
-      borderRadius: 12,
+      minHeight: 49,
+      borderRadius: 15,
     },
     mobileNavItem: {
       flex: 1,

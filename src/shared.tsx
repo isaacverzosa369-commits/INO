@@ -74,7 +74,7 @@ export function PageTitle({
         alignItems: compact ? "flex-start" : "center",
         justifyContent: "space-between",
         gap: compact ? 16 : 22,
-        marginBottom: compact ? 24 : 32,
+        marginBottom: compact ? 25 : 30,
       }}
     >
       <View style={{ flexShrink: 1 }}>

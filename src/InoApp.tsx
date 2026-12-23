@@ -278,7 +278,7 @@ export default function InoApp() {
                 s.navItem,
                 {
                   backgroundColor: selected
-                    ? t.tint
+                    ? t.text
                     : hovered
                       ? t.surface
                       : "transparent",
@@ -287,13 +287,13 @@ export default function InoApp() {
         }
       >
         <n.icon
-          color={selected ? t.accent : t.muted}
+          color={selected ? (mobile ? t.accent : t.inverse) : t.muted}
           size={mobile ? 20 : 18}
           strokeWidth={selected ? 1.8 : 1.5}
         />
         <Text
           style={{
-            color: selected ? t.accent : t.muted,
+            color: selected ? (mobile ? t.accent : t.inverse) : t.muted,
             fontSize: mobile ? 11 : 14,
             fontFamily: selected ? font.medium : font.regular,
           }}
@@ -307,7 +307,7 @@ export default function InoApp() {
               width: 5,
               height: 5,
               borderRadius: 5,
-              backgroundColor: t.text,
+              backgroundColor: t.inverse,
             }}
           />
         )}
@@ -384,25 +384,28 @@ export default function InoApp() {
         {desktop && (
           <View
             style={{
-              width: 244,
+              width: 222,
+              margin: 14,
+              marginRight: 0,
+              borderRadius: 27,
               backgroundColor: t.surface,
-              borderRightWidth: 1,
+              borderWidth: 1,
               borderColor: t.border,
-              padding: 22,
-              paddingTop: 35,
+              padding: 17,
+              paddingTop: 27,
             }}
           >
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="INO home"
               onPress={() => go("/")}
-              style={[s.row, { paddingHorizontal: 10, marginBottom: 55 }]}
+              style={[s.row, { paddingHorizontal: 10, marginBottom: 38 }]}
             >
-              <Logo color={t.text} size={27} />
+              <Logo color={t.text} size={33} />
               <Text
                 style={{
                   fontFamily: font.medium,
-                  fontSize: 21,
+                  fontSize: 25,
                   letterSpacing: -0.9,
                   color: t.text,
                 }}
@@ -504,14 +507,14 @@ export default function InoApp() {
           <View
             style={{
               minHeight: compact ? 68 : 72,
-              backgroundColor: compact ? t.bg : t.surface,
-              borderBottomWidth: compact ? 0 : 1,
+              backgroundColor: t.bg,
+              borderBottomWidth: 0,
               borderColor: t.border,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
               gap: 10,
-              paddingHorizontal: compact ? 22 : 42,
+              paddingHorizontal: compact ? 22 : 32,
             }}
           >
             <View style={s.row}>
@@ -634,7 +637,7 @@ export default function InoApp() {
           </View>
           <ScrollView
             contentContainerStyle={{
-              padding: compact ? 20 : 42,
+              padding: compact ? 20 : 32,
               paddingTop: compact ? 8 : 38,
               paddingBottom: 45,
               maxWidth: 1380,

@@ -1,3 +1,4 @@
+import { notebookWebsiteCss } from "./notebookWebsiteStyles";
 import { phonePreviewCss } from "./phonePreviewStyles";
 import { documentScrollCss } from "./documentScroll";
 import { navigationCss } from "./navigationStyles";
@@ -69,4 +70,5 @@ ${documentScrollCss}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.download-site *,.download-site *:before,.download-site *:after{animation:none!important;transition:none!important;clip-path:none!important}}
 ${navigationCss}
 ${phonePreviewCss}
+${notebookWebsiteCss}
 `;

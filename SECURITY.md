@@ -1,6 +1,6 @@
 ﻿# INO security review — 23 December 2026
 
-This is a targeted defensive code, build and configuration review. It is not a guarantee against compromise or an independent penetration test. The website has not yet been published by this session.
+This is a targeted defensive code, build and configuration review. It is not a guarantee against compromise or an independent penetration test. The website is deployed at https://ino-beta.vercel.app. The unresolved findings below still apply.
 
 ## Verified protections
 
@@ -27,3 +27,7 @@ This is a targeted defensive code, build and configuration review. It is not a g
 The release regression suite contains 11 tests, including database ownership checks and public-configuration rejection tests. Run npm test, npm run typecheck, npm run build:web and npm run check:secrets before publishing. Re-scan after every secret/configuration change; rotate any real credential found in history before sharing that repository.
 
 References: [Supabase password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection), [database definer advisory](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable), [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/).
+
+## Hosted verification
+
+Verified the deployed homepage and direct workspace/auth routes, production response headers, private-file 404 responses, and live local-mode time tracking and exit. No real accounts or records were created in the cloud during these checks. Real-account OAuth and email delivery still require completion of provider/domain settings and end-to-end testing.

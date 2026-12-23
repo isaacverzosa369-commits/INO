@@ -1,6 +1,20 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
-  }
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "types": ["react", "node"]
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "e2e",
+    "playwright.config.ts",
+    "artifacts",
+    "test-results",
+    "e2e-cloud",
+    "playwright.cloud.config.ts",
+    "dist-cloud",
+    "dist-native"
+  ]
 }

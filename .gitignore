@@ -39,3 +39,27 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local tooling and credentials
+.env
+.env.*
+!.env.example
+.npm-cache/
+artifacts/
+test-results/
+playwright-report/
+dist-native/
+audit-report.json
+
+# Test-only cloud bundle (contains mock public configuration)
+dist-cloud/
+.taste-skill/
+
+/dist-native-preview/
+
+.vercel/
+.claude/
+credentials.json
+*.apk
+*.aab
+*.ipa

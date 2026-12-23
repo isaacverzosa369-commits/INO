@@ -1,0 +1,16 @@
+.git
+node_modules
+.env*
+!.env.example
+.expo
+.vercel
+.claude
+.taste-skill
+artifacts
+test-results
+dist-cloud
+dist-native
+dist-native-preview
+*.apk
+*.aab
+*.ipa

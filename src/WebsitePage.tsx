@@ -1,3 +1,6 @@
+import useScrollTextReveal, {
+  scrollTextRevealCss,
+} from "./useScrollTextReveal";
 import React, { useEffect } from "react";
 import {
   ArrowDown,
@@ -55,6 +58,7 @@ const questions = [
 ];
 
 export default function WebsitePage() {
+  const revealRef = useScrollTextReveal();
   useEffect(() => {
     document.title = "INO — Internship Notebook & Organizer";
     if ("serviceWorker" in navigator)
@@ -78,8 +82,8 @@ export default function WebsitePage() {
   }, []);
   const available = Boolean(storeUrl(ios) || storeUrl(android));
   return (
-    <div className="download-site">
-      <style>{websiteCss}</style>
+    <div className="download-site" ref={revealRef}>
+      <style>{websiteCss + scrollTextRevealCss}</style>
       <a className="skip-link" href="#main">
         Skip to content
       </a>

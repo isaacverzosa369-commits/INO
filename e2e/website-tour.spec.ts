@@ -35,9 +35,12 @@ test("product tour, guide, and FAQs work with mouse and keyboard", async ({
     "Preview and export your PDF",
   );
   await page.getByText("Can I use INO in my browser?", { exact: true }).click();
-  await expect(page.locator("details[open]")).toContainText(
-    "Look for Web app in the footer",
-  );
+  await expect(
+    page.getByRole("region", {
+      name: "Can I use INO in my browser?",
+      exact: true,
+    }),
+  ).toContainText("Look for Web app in the footer");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
   const menu = page.getByRole("navigation", { name: "Main navigation" });

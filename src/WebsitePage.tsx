@@ -1,3 +1,5 @@
+import WebsiteFaq from "./WebsiteFaq";
+import { footerFaqCss } from "./footerFaqStyles";
 import ScrollRevealHeading from "./ScrollRevealHeading";
 import useScrollTextReveal, {
   scrollTextRevealCss,
@@ -84,7 +86,7 @@ export default function WebsitePage() {
   const available = Boolean(storeUrl(ios) || storeUrl(android));
   return (
     <div className="download-site" ref={revealRef}>
-      <style>{websiteCss + scrollTextRevealCss}</style>
+      <style>{websiteCss + scrollTextRevealCss + footerFaqCss}</style>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -321,13 +323,11 @@ export default function WebsitePage() {
           </div>
           <div className="faq-list">
             {questions.map((item) => (
-              <details key={item.question}>
-                <summary>
-                  <span>{item.question}</span>
-                  <ChevronDown size={18} />
-                </summary>
-                <p>{item.answer}</p>
-              </details>
+              <WebsiteFaq
+                key={item.question}
+                question={item.question}
+                answer={item.answer}
+              />
             ))}
           </div>
         </section>
@@ -351,17 +351,17 @@ export default function WebsitePage() {
           </div>
         </section>
       </main>
-      <footer className="site-footer wrap">
-        <div className="footer-top">
+      <footer className="site-footer">
+        <div className="footer-top wrap">
           <div className="footer-intro">
             <a className="brand" href="#" aria-label="INO home">
               <img src={appLogo} alt="" />
               <span>INO</span>
             </a>
             <p>
-              A wise little companion
+              Internship Notebook &amp; Organizer
               <br />
-              for your next big chapter.
+              Keep the hours. Save the lessons.
             </p>
           </div>
           <div className="footer-column">
@@ -387,9 +387,9 @@ export default function WebsitePage() {
             <span className="footer-muted">iOS · coming soon</span>
           </div>
         </div>
-        <div className="footer-bottom">
+        <div className="footer-bottom wrap">
           <span>© {new Date().getFullYear()} INO</span>
-          <span>YOUR TIME. YOUR STORY. YOUR NEXT CHAPTER.</span>
+          <span>Made for your internship journey.</span>
           <a href="#main">
             Back to the top <ArrowUpRight size={13} />
           </a>

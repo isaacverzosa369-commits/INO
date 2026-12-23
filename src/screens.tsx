@@ -1,12 +1,12 @@
+import InternshipProgress from "./InternshipProgress";
 import MobileOverview from "./MobileOverview";
 import React, { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { Text, TextInput, View, useWindowDimensions } from "react-native";
 import {
   ArrowUpRight,
   CalendarDays,
   Clock3,
   Download,
-  Flag,
   NotebookPen,
   Plus,
   Search,
@@ -14,7 +14,7 @@ import {
 } from "lucide-react-native";
 import Svg, { Circle } from "react-native-svg";
 import { balance, dayKey, elapsed, hours } from "./domain";
-import { Button, Empty, Heading, Mountain, font, money, styles } from "./ui";
+import { Button, Empty, Heading, font, money, styles } from "./ui";
 import {
   AttendanceList,
   JournalRows,
@@ -26,13 +26,12 @@ import {
 import { exportReport } from "./exports";
 import { categories } from "./Editor";
 export function Overview() {
+  const { width } = useWindowDimensions();
   const { data, t, compact, now, go, open } = useApp(),
     s = styles(t);
   const total = data.attendance
       .filter((a) => a.end)
       .reduce((n, a) => n + elapsed(a), 0),
-    completed = total / 3600000,
-    percent = Math.min(100, (completed / data.settings.requiredHours) * 100),
     days = new Set(
       data.attendance
         .filter((a) => a.end)
@@ -64,56 +63,8 @@ export function Overview() {
           </Button>
         }
       />
-      <View style={[s.grid, compact && { flexDirection: "column" }]}>
-        <View
-          style={[s.panel, { flex: 1.3, paddingBottom: 0, overflow: "hidden" }]}
-        >
-          <Heading
-            t={t}
-            title="The journey so far"
-            right={<Flag size={15} color={t.muted} />}
-          />
-          <View style={s.between}>
-            <View>
-              <Text style={s.number}>
-                {Math.floor(completed)}
-                <Text style={{ color: t.muted, fontSize: 16 }}>
-                  {" "}
-                  / {data.settings.requiredHours} hrs
-                </Text>
-              </Text>
-              <Text style={[s.small, { marginTop: 6 }]}>
-                {Math.max(
-                  0,
-                  data.settings.requiredHours - completed,
-                ).toLocaleString(undefined, { maximumFractionDigits: 1 })}{" "}
-                hours to your next chapter
-              </Text>
-            </View>
-            <Text
-              style={{ fontFamily: font.regular, fontSize: 25, color: t.muted }}
-            >
-              {Math.floor(percent)}
-              <Text style={{ fontSize: 14 }}>%</Text>
-            </Text>
-          </View>
-          <View style={s.track}>
-            <View
-              style={{
-                width: `${percent}%`,
-                height: 3,
-                backgroundColor: t.accent,
-              }}
-            />
-          </View>
-          <View style={s.between}>
-            <Text style={s.small}>{days} days completed</Text>
-            <Text style={s.small}>
-              {data.settings.company || "Your internship"}
-            </Text>
-          </View>
-          <Mountain progress={percent / 100} color={t.accent} />
-        </View>
+      <View style={[s.grid, width < 1100 && { flexDirection: "column" }]}>
+        <InternshipProgress />
         <View style={{ flex: 1 }}>
           <Tracker />
         </View>

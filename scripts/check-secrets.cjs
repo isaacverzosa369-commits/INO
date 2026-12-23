@@ -26,10 +26,15 @@ function inspect(text, label) {
     } catch {}
   }
 }
-const objects = execFileSync("git", ["rev-list", "--objects", "--all"], {
-  cwd: root,
-  encoding: "utf8",
-})
+const hasGit = fs.existsSync(path.join(root, ".git"));
+const objects = (
+  hasGit
+    ? execFileSync("git", ["rev-list", "--objects", "--all"], {
+        cwd: root,
+        encoding: "utf8",
+      })
+    : ""
+)
   .split(/\r?\n/)
   .map((line) => {
     const space = line.indexOf(" ");
@@ -61,13 +66,38 @@ if (objects.length) {
     offset += size + 1;
   }
 }
-const files = execFileSync(
-  "git",
-  ["ls-files", "-co", "--exclude-standard", "-z"],
-  { cwd: root, encoding: "utf8" },
-)
-  .split("\0")
-  .filter(Boolean);
+function sourceFiles(dir = root) {
+  const excluded = new Set([
+    "node_modules",
+    ".git",
+    ".expo",
+    ".vercel",
+    ".claude",
+    ".taste-skill",
+    "artifacts",
+    "test-results",
+    "playwright-report",
+    "dist",
+    "dist-cloud",
+    "dist-native",
+    "dist-native-preview",
+  ]);
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (excluded.has(entry.name) || entry.isSymbolicLink()) return [];
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory()
+      ? sourceFiles(full)
+      : [path.relative(root, full).replaceAll(path.sep, "/")];
+  });
+}
+const files = hasGit
+  ? execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
+      cwd: root,
+      encoding: "utf8",
+    })
+      .split("\0")
+      .filter(Boolean)
+  : sourceFiles();
 for (const file of new Set(files)) {
   if (
     /(^|\/)\.env(?:$|\.(?!example$))|(^|\/)(?:credentials\.json|[^/]+\.(?:p12|p8|jks|mobileprovision))$/.test(
@@ -104,6 +134,9 @@ if (failures.size) {
   process.exit(1);
 }
 console.log(
-  "Credential scan passed for source, Git history" +
+  "Credential scan passed for source" +
+    (hasGit
+      ? ", Git history"
+      : " (Git history unavailable in this build archive)") +
     (process.argv.includes("--dist") ? ", and exported website." : "."),
 );

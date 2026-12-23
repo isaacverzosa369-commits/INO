@@ -25,3 +25,7 @@ TypeScript, existing domain/security tests, release configuration and credential
 ## Journal and mobile tools
 
 The journal pairs a searchable entry collection with a full-screen phone writing canvas. Prompts append text without replacing existing writing. Titles are optional and derive from the first line when omitted; drafts remain local until saved. Mobile navigation exposes Calendar beside Home, Time, and Journal. More contains Expenses, Reports, and Settings so all workspace routes remain reachable. Installed native builds must be rebuilt to receive code changes.
+
+## Typeface and scroll showcase
+
+DM Sans is the sole application typeface: regular, medium, and semibold. Shared assets supply the public website, login, iOS/Android UI, and embedded report fonts; browser/system families are fallback only. Public headings use normal styling. On sufficiently large viewports, GSAP ScrollTrigger pins the feature showcase and layers three preview cards while synchronizing the tabs and description. Narrow or short viewports and reduced-motion preferences retain the normal tabbed showcase. Animation contexts and triggers revert on resize and unmount.

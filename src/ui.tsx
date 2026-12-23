@@ -1,13 +1,6 @@
 import Pressable from "./SoundPressable";
 import React, { useState } from "react";
-import {
-  Image,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Image, StyleSheet, Text, TextInput, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { FileText } from "lucide-react-native";
 import { appLogoSource } from "./identity";
@@ -39,18 +32,8 @@ export const themes = {
 };
 export type Theme = typeof themes.dark;
 export const font = {
-  regular:
-    Platform.OS === "ios"
-      ? "System"
-      : Platform.OS === "web"
-        ? "DMSans_400Regular"
-        : "DMSans_400Regular",
-  medium:
-    Platform.OS === "ios"
-      ? "System"
-      : Platform.OS === "web"
-        ? "DMSans_500Medium"
-        : "DMSans_500Medium",
+  regular: "DMSans_400Regular",
+  medium: "DMSans_500Medium",
   bold: "DMSans_600SemiBold",
 };
 export const money = (n: number, currency = "PHP") =>

@@ -1,3 +1,4 @@
+import { fontAssets } from "./typography";
 import WorkspaceSkeleton from "./WorkspaceSkeleton";
 import { themes } from "./ui";
 import React from "react";
@@ -15,11 +16,7 @@ export default function Layout() {
   const soundsEnabled = useStore(
     (state) => state.data.settings.soundEffects !== false,
   );
-  const [loaded, error] = useFonts({
-    DMSans_400Regular: require("@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf"),
-    DMSans_500Medium: require("@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf"),
-    DMSans_600SemiBold: require("@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf"),
-  });
+  const [loaded, error] = useFonts(fontAssets);
   const theme = useStore((state) => state.data.settings.theme);
   if (!loaded && !error) return <WorkspaceSkeleton t={themes[theme]} />;
   return (

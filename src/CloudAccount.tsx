@@ -11,7 +11,7 @@ import {
 } from "lucide-react-native";
 import { supabase, cloudConfigured } from "./cloud";
 import { useStore } from "./store";
-import { Button, Heading, Theme, styles } from "./ui";
+import { Button, Heading, Theme, styles, font } from "./ui";
 import { exportData } from "./exports";
 import AuthForm from "./AuthForm";
 import { readOAuthRedirectError, signInWithGoogle } from "./googleAuth";
@@ -280,7 +280,7 @@ export default function CloudAccount({
           </View>
           <Text
             accessibilityRole="header"
-            style={{ fontSize: 28, fontWeight: "600", color: t.text }}
+            style={{ fontFamily: font.bold, fontSize: 28, color: t.text }}
           >
             Check your email.
           </Text>

@@ -5,7 +5,7 @@ export const scrollTextRevealCss = `
 .download-site .reveal-line-inner{display:block;opacity:1;transform:translateY(0);transition:transform 850ms var(--ease-out),opacity 700ms var(--ease-out)}
 .download-site .reveal-line-inner>span{color:#77776f}
 .download-site .chapter-section .reveal-line-inner>span{color:#bdbdb3}
-.download-site .closing-content .reveal-line-inner>span{font-style:italic;font-weight:400}
+.download-site .closing-content .reveal-line-inner>span{font-style:normal;font-weight:400}
 .download-site [data-scroll-text="heading"][data-revealed="false"] .reveal-line-inner{opacity:0;transform:translateY(110%)}
 .download-site [data-scroll-text="paragraph"]{transition:opacity 650ms var(--ease-out),transform 650ms var(--ease-out);transition-delay:160ms}
 .download-site [data-scroll-text="paragraph"][data-revealed="false"]{opacity:0;transform:translateY(28px)}

@@ -42,7 +42,8 @@
           "enableBackgroundRecording": false
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-asset"
     ],
     "scheme": "ino",
     "description": "Internship Notebook & Organizer",

@@ -67,7 +67,7 @@ test("website screenshots and layout at desktop and phone widths", async ({
     await page.locator(".hero-mascot").waitFor();
     await expect(page.locator("body")).toHaveCSS(
       "background-color",
-      "rgb(255, 255, 255)",
+      "rgb(250, 250, 248)",
     );
     await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
     await page.evaluate(() => document.fonts.ready);

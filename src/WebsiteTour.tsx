@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -7,8 +7,9 @@ import {
   NotebookPen,
   Wallet,
 } from "lucide-react-native";
+import type { ScrollTrigger } from "gsap/ScrollTrigger";
 import { mascots } from "./mascots";
-
+import { tourStackCss } from "./tourStackStyles";
 const tour = [
   {
     id: "attendance",
@@ -42,192 +43,174 @@ const tour = [
 export default function WebsiteTour() {
   const [selected, setSelected] = useState(0);
   const active = tour[selected];
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<ScrollTrigger | null>(null);
+  useEffect(() => {
+    let disposed = false;
+    let media:
+      ReturnType<(typeof import("gsap"))["gsap"]["matchMedia"]> | undefined;
+    const setup = async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (disposed || !root.current) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const host = root.current;
+      media = gsap.matchMedia();
+      media.add(
+        "(min-width: 900px) and (min-height: 800px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          host.dataset.stacked = "true";
+          const stage = host.querySelector<HTMLElement>(".tour-stage")!;
+          const cards = Array.from(
+            host.querySelectorAll<HTMLElement>(".tour-card"),
+          );
+          const ctx = gsap.context(() => {
+            gsap.set(cards, { transformOrigin: "50% 0%" });
+            gsap.set(cards.slice(1), { yPercent: 110 });
+            const timeline = gsap.timeline({
+              scrollTrigger: {
+                id: "ino-feature-stack",
+                trigger: host,
+                start: "top 110px",
+                end: () => "+=" + Math.max(1100, window.innerHeight * 1.8),
+                pin: stage,
+                pinSpacing: true,
+                scrub: 0.45,
+                invalidateOnRefresh: true,
+                onUpdate: (self) => {
+                  const index = Math.min(2, Math.round(self.progress * 2));
+                  setSelected((current) =>
+                    current === index ? current : index,
+                  );
+                },
+              },
+            });
+            timeline
+              .to(
+                cards[0],
+                { scale: 0.95, y: -8, opacity: 0.6, duration: 1, ease: "none" },
+                0,
+              )
+              .to(
+                cards[1],
+                { yPercent: 0, y: 16, duration: 1, ease: "none" },
+                0,
+              )
+              .to(
+                cards[1],
+                { scale: 0.97, y: 8, opacity: 0.7, duration: 1, ease: "none" },
+                1,
+              )
+              .to(
+                cards[2],
+                { yPercent: 0, y: 32, duration: 1, ease: "none" },
+                1,
+              );
+            trigger.current = timeline.scrollTrigger!;
+          }, host);
+          return () => {
+            trigger.current = null;
+            ctx.revert();
+            delete host.dataset.stacked;
+          };
+        },
+      );
+      await document.fonts.ready;
+      if (!disposed) ScrollTrigger.refresh();
+    };
+    void setup().catch((error) =>
+      console.error("Feature animation could not start.", error),
+    );
+    return () => {
+      disposed = true;
+      media?.revert();
+      trigger.current = null;
+    };
+  }, []);
+  const select = (index: number) => {
+    const st = trigger.current;
+    if (st) {
+      window.scrollTo({
+        top: st.start + (st.end - st.start) * (index / 2) + 1,
+        behavior: "smooth",
+      });
+    } else setSelected(index);
+  };
   return (
-    <div className="product-tour">
-      <div
-        className="tour-tabs"
-        role="tablist"
-        aria-label="Explore INO features"
-      >
-        {tour.map((item, index) => (
-          <button
-            key={item.id}
-            id={`tab-${item.id}`}
-            type="button"
-            role="tab"
-            aria-selected={index === selected}
-            aria-controls="feature-panel"
-            tabIndex={index === selected ? 0 : -1}
-            onClick={() => setSelected(index)}
-            onKeyDown={(event) => {
-              const next =
-                event.key === "ArrowRight"
-                  ? (index + 1) % tour.length
-                  : event.key === "ArrowLeft"
-                    ? (index + tour.length - 1) % tour.length
-                    : event.key === "Home"
-                      ? 0
-                      : event.key === "End"
-                        ? tour.length - 1
-                        : undefined;
-              if (next !== undefined) {
-                event.preventDefault();
-                setSelected(next);
-                document.getElementById(`tab-${tour[next].id}`)?.focus();
-              }
-            }}
-          >
-            <item.icon size={17} />
-            <span>{item.label}</span>
-            <span className="tab-number">{item.number}</span>
-          </button>
-        ))}
-      </div>
-      <div
-        className="tour-panel"
-        id="feature-panel"
-        role="tabpanel"
-        aria-labelledby={`tab-${active.id}`}
-      >
-        <div className="tour-story" key={active.id}>
-          <h3>{active.title}</h3>
-          <p>{active.copy}</p>
-          <span className="tour-detail">
-            <Check size={16} />
-            {active.detail}
-          </span>
+    <div className="product-tour" ref={root}>
+      <style>{tourStackCss}</style>
+      <div className="tour-stage">
+        <div
+          className="tour-tabs"
+          role="tablist"
+          aria-label="Explore INO features"
+        >
+          {tour.map((item, index) => (
+            <button
+              key={item.id}
+              id={"tab-" + item.id}
+              type="button"
+              role="tab"
+              aria-selected={index === selected}
+              aria-controls="feature-panel"
+              tabIndex={index === selected ? 0 : -1}
+              onClick={() => select(index)}
+              onKeyDown={(event) => {
+                const next =
+                  event.key === "ArrowRight"
+                    ? (index + 1) % tour.length
+                    : event.key === "ArrowLeft"
+                      ? (index + tour.length - 1) % tour.length
+                      : event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? tour.length - 1
+                          : undefined;
+                if (next !== undefined) {
+                  event.preventDefault();
+                  select(next);
+                  document.getElementById("tab-" + tour[next].id)?.focus();
+                }
+              }}
+            >
+              <item.icon size={17} />
+              <span>{item.label}</span>
+              <span className="tab-number">{item.number}</span>
+            </button>
+          ))}
         </div>
         <div
-          className="tour-example"
-          aria-label={`Example ${active.label.toLowerCase()} screen`}
+          className="tour-panel"
+          id="feature-panel"
+          role="tabpanel"
+          aria-labelledby={"tab-" + active.id}
         >
-          <div className="example-top">
-            <span className="example-dots">
-              <i />
-              <i />
-              <i />
+          <div className="tour-story" key={active.id}>
+            <h3>{active.title}</h3>
+            <p>{active.copy}</p>
+            <span className="tour-detail">
+              <Check size={16} />
+              {active.detail}
             </span>
-            <span>INO / {active.id}</span>
-            <span>EXAMPLE</span>
+            <div className="tour-scroll-cue">
+              Scroll to explore <span>{active.number} / 03</span>
+            </div>
           </div>
-          {selected === 0 ? (
-            <div className="attendance-example">
-              <div className="example-heading">
-                <div>
-                  <span>WEDNESDAY, DECEMBER 23</span>
-                  <h4>Time well spent.</h4>
-                </div>
-                <Clock3 size={24} />
+          <div className="tour-deck">
+            {tour.map((item, index) => (
+              <div
+                key={item.id}
+                className="tour-card"
+                aria-hidden={selected !== index}
+                inert={selected !== index}
+                style={{ zIndex: index + 1 }}
+              >
+                <FeaturePreview selected={index} />
               </div>
-              <div className="example-timer">
-                <span>COMPLETED SESSION</span>
-                <strong>
-                  07<span>:</span>30<span>:</span>00
-                </strong>
-                <div>
-                  <span className="status-dot" /> Saved to your attendance
-                </div>
-              </div>
-              <div className="session-times">
-                <div>
-                  <span>Clock in</span>
-                  <b>8:00 AM</b>
-                </div>
-                <div>
-                  <span>Break</span>
-                  <b>30 min</b>
-                </div>
-                <div>
-                  <span>Clock out</span>
-                  <b>4:00 PM</b>
-                </div>
-              </div>
-              <div className="example-progress">
-                <span>YOUR INTERNSHIP GOAL</span>
-                <div>
-                  <b>
-                    240 <small>/ 600 hrs</small>
-                  </b>
-                  <span>40%</span>
-                </div>
-                <div className="progress-track">
-                  <i style={{ width: "40%" }} />
-                </div>
-              </div>
-            </div>
-          ) : selected === 1 ? (
-            <div className="journal-example">
-              <div className="example-heading">
-                <div>
-                  <span>YOUR JOURNAL</span>
-                  <h4>A day worth keeping.</h4>
-                </div>
-                <NotebookPen size={24} />
-              </div>
-              <div className="journal-paper">
-                <span>DEC 23 · DAILY REFLECTION</span>
-                <h5>Finding my feet.</h5>
-                <p>
-                  Today I helped prepare the team’s weekly report. I learned
-                  that asking a good question is just as useful as knowing the
-                  answer.
-                </p>
-                <p>A small win: finishing my first task independently.</p>
-                <div className="journal-rule" />
-                <div className="journal-rule short" />
-              </div>
-              <div className="journal-saved">
-                <Check size={14} /> A little progress, documented.
-              </div>
-            </div>
-          ) : (
-            <div className="expenses-example">
-              <div className="example-heading">
-                <div>
-                  <span>THIS WEEK</span>
-                  <h4>Know where it goes.</h4>
-                </div>
-                <Wallet size={24} />
-              </div>
-              <div className="expense-balance">
-                <span>TOTAL SPENDING</span>
-                <strong>
-                  ₱435<span>.00</span>
-                </strong>
-              </div>
-              <div className="expense-lines">
-                {[
-                  {
-                    name: "Transport",
-                    detail: "To the office and back",
-                    value: "₱120.00",
-                    letter: "T",
-                  },
-                  {
-                    name: "Food",
-                    detail: "Lunch & a coffee",
-                    value: "₱235.00",
-                    letter: "F",
-                  },
-                  {
-                    name: "Supplies",
-                    detail: "Notebook for daily notes",
-                    value: "₱80.00",
-                    letter: "S",
-                  },
-                ].map((row) => (
-                  <div key={row.name}>
-                    <span className="category-letter">{row.letter}</span>
-                    <div>
-                      <b>{row.name}</b>
-                      <small>{row.detail}</small>
-                    </div>
-                    <strong>{row.value}</strong>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
       </div>
       <div className="tour-bottom">
@@ -239,6 +222,142 @@ export default function WebsiteTour() {
           See how to start <ArrowUpRight size={14} />
         </a>
       </div>
+    </div>
+  );
+}
+function FeaturePreview({ selected }: { selected: number }) {
+  const active = tour[selected];
+  return (
+    <div
+      className="tour-example"
+      aria-label={`Example ${active.label.toLowerCase()} screen`}
+    >
+      <div className="example-top">
+        <span className="example-dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span>INO / {active.id}</span>
+        <span>EXAMPLE</span>
+      </div>
+      {selected === 0 ? (
+        <div className="attendance-example">
+          <div className="example-heading">
+            <div>
+              <span>WEDNESDAY, DECEMBER 23</span>
+              <h4>Time well spent.</h4>
+            </div>
+            <Clock3 size={24} />
+          </div>
+          <div className="example-timer">
+            <span>COMPLETED SESSION</span>
+            <strong>
+              07<span>:</span>30<span>:</span>00
+            </strong>
+            <div>
+              <span className="status-dot" /> Saved to your attendance
+            </div>
+          </div>
+          <div className="session-times">
+            <div>
+              <span>Clock in</span>
+              <b>8:00 AM</b>
+            </div>
+            <div>
+              <span>Break</span>
+              <b>30 min</b>
+            </div>
+            <div>
+              <span>Clock out</span>
+              <b>4:00 PM</b>
+            </div>
+          </div>
+          <div className="example-progress">
+            <span>YOUR INTERNSHIP GOAL</span>
+            <div>
+              <b>
+                240 <small>/ 600 hrs</small>
+              </b>
+              <span>40%</span>
+            </div>
+            <div className="progress-track">
+              <i style={{ width: "40%" }} />
+            </div>
+          </div>
+        </div>
+      ) : selected === 1 ? (
+        <div className="journal-example">
+          <div className="example-heading">
+            <div>
+              <span>YOUR JOURNAL</span>
+              <h4>A day worth keeping.</h4>
+            </div>
+            <NotebookPen size={24} />
+          </div>
+          <div className="journal-paper">
+            <span>DEC 23 · DAILY REFLECTION</span>
+            <h5>Finding my feet.</h5>
+            <p>
+              Today I helped prepare the team’s weekly report. I learned that
+              asking a good question is just as useful as knowing the answer.
+            </p>
+            <p>A small win: finishing my first task independently.</p>
+            <div className="journal-rule" />
+            <div className="journal-rule short" />
+          </div>
+          <div className="journal-saved">
+            <Check size={14} /> A little progress, documented.
+          </div>
+        </div>
+      ) : (
+        <div className="expenses-example">
+          <div className="example-heading">
+            <div>
+              <span>THIS WEEK</span>
+              <h4>Know where it goes.</h4>
+            </div>
+            <Wallet size={24} />
+          </div>
+          <div className="expense-balance">
+            <span>TOTAL SPENDING</span>
+            <strong>
+              ₱435<span>.00</span>
+            </strong>
+          </div>
+          <div className="expense-lines">
+            {[
+              {
+                name: "Transport",
+                detail: "To the office and back",
+                value: "₱120.00",
+                letter: "T",
+              },
+              {
+                name: "Food",
+                detail: "Lunch & a coffee",
+                value: "₱235.00",
+                letter: "F",
+              },
+              {
+                name: "Supplies",
+                detail: "Notebook for daily notes",
+                value: "₱80.00",
+                letter: "S",
+              },
+            ].map((row) => (
+              <div key={row.name}>
+                <span className="category-letter">{row.letter}</span>
+                <div>
+                  <b>{row.name}</b>
+                  <small>{row.detail}</small>
+                </div>
+                <strong>{row.value}</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

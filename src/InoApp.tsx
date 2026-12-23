@@ -587,7 +587,7 @@ export default function InoApp() {
                   </Text>
                 )}
               </Pressable>
-              {compact && (
+              {compact && path !== "/settings" && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Open settings"

@@ -384,7 +384,7 @@ export default function SettingsNotebook({
                           <Sun size={15} color={fg} />
                         ) : (
                           <Moon size={15} color={fg} />
-                        )}{" "}
+                        )}
                         {selected && <Check size={15} color={fg} />}
                       </View>
                       <View

@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { execFileSync } = require("node:child_process");
+const { execFileSync, spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const failures = new Set();
 const credentialPatterns = [
@@ -26,7 +26,12 @@ function inspect(text, label) {
     } catch {}
   }
 }
-const hasGit = fs.existsSync(path.join(root, ".git"));
+const gitProbe = spawnSync("git", ["rev-parse", "--show-toplevel"], {
+  cwd: root,
+  encoding: "utf8",
+  stdio: ["ignore", "pipe", "pipe"],
+});
+const hasGit = fs.existsSync(path.join(root, ".git")) && gitProbe.status === 0;
 const objects = (
   hasGit
     ? execFileSync("git", ["rev-list", "--objects", "--all"], {

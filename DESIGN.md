@@ -21,3 +21,7 @@ Keep transitions short and purposeful. Mascot gestures are finite, and reduced-m
 ## Validation
 
 TypeScript, existing domain/security tests, release configuration and credential scans, and browser checks at desktop and phone widths protect functionality. The Expo application continues using its existing framework and data model.
+
+## Journal and mobile tools
+
+The journal pairs a searchable entry collection with a full-screen phone writing canvas. Prompts append text without replacing existing writing. Titles are optional and derive from the first line when omitted; drafts remain local until saved. Mobile navigation exposes Calendar beside Home, Time, and Journal. More contains Expenses, Reports, and Settings so all workspace routes remain reachable. Installed native builds must be rebuilt to receive code changes.

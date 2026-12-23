@@ -657,9 +657,11 @@ export default function InoApp() {
               <>
                 <PageTitle
                   title="The rest of your workspace."
-                  subtitle="Your calendar, reports, and preferences."
+                  subtitle="Expenses, reports, and your notebook preferences."
                 />
-                {navigation.slice(4).map((n) => nav(n))}
+                {navigation
+                  .filter((n) => ["/expenses", "/reports"].includes(n.path))
+                  .map((n) => nav(n))}
                 <Button
                   t={t}
                   kind="outline"
@@ -710,13 +712,37 @@ export default function InoApp() {
                 paddingBottom: Math.max(insets.bottom, 8),
               }}
             >
-              {navigation.slice(0, 4).map((n) => nav(n, true))}
+              {navigation
+                .filter((n) =>
+                  ["/", "/attendance", "/journal", "/calendar"].includes(
+                    n.path,
+                  ),
+                )
+                .map((n) => nav(n, true))}
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel="More workspace tools"
+                accessibilityState={{
+                  selected: [
+                    "/more",
+                    "/expenses",
+                    "/reports",
+                    "/settings",
+                  ].includes(path),
+                }}
                 onPress={() => go("/more")}
                 style={s.mobileNavItem}
               >
-                <Menu color={path === "/more" ? t.text : t.muted} size={20} />
+                <Menu
+                  color={
+                    ["/more", "/expenses", "/reports", "/settings"].includes(
+                      path,
+                    )
+                      ? t.text
+                      : t.muted
+                  }
+                  size={20}
+                />
                 <Text style={[s.small, { fontSize: 10 }]}>More</Text>
               </Pressable>
             </View>

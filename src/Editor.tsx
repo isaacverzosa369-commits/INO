@@ -1,3 +1,4 @@
+import JournalWriting from "./JournalWriting";
 import Pressable from "./SoundPressable";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -59,17 +60,17 @@ export default function Editor({
   const draft = data.drafts[journal?.id || "new"];
   const done = useRef(false);
   const [date, setDate] = useState(
-      (mode === "journal" ? draft?.date : undefined) ||
-        journal?.date ||
+      (mode === "journal" ? draft?.date : undefined) ??
+        journal?.date ??
         dayKey(attendance?.start ?? Date.now(), data.settings.timezone),
     ),
     [title, setTitle] = useState(
-      (mode === "journal" ? draft?.title : undefined) ||
-        journal?.title ||
-        attendance?.note ||
+      (mode === "journal" ? draft?.title : undefined) ??
+        journal?.title ??
+        attendance?.note ??
         "",
     ),
-    [body, setBody] = useState(draft?.body || journal?.body || ""),
+    [body, setBody] = useState(draft?.body ?? journal?.body ?? ""),
     [amount, setAmount] = useState(""),
     [kind, setKind] = useState<"expense" | "income">("expense"),
     [category, setCategory] = useState(categories[0]),
@@ -138,11 +139,12 @@ export default function Editor({
       )
         throw new Error("Enter a valid date in YYYY-MM-DD format.");
       if (mode === "journal") {
-        if (!title.trim()) throw new Error("Give your entry a title.");
+        if (!title.trim() && !body.trim())
+          throw new Error("Write a few words before saving your entry.");
         const entry: Journal = {
           id: journal?.id || id(),
           date,
-          title: title.trim(),
+          title: title.trim() || body.trim().split(/\r?\n/)[0].slice(0, 80),
           body: body.trim(),
           updatedAt: Date.now(),
         };
@@ -229,6 +231,23 @@ export default function Editor({
       setError(e instanceof Error ? e.message : String(e));
     }
   };
+  if (mode === "journal")
+    return (
+      <JournalWriting
+        t={t}
+        date={date}
+        title={title}
+        body={body}
+        error={error}
+        saving={saving}
+        onDate={setDate}
+        onTitle={setTitle}
+        onBody={setBody}
+        onClose={close}
+        onSave={submit}
+        onDelete={onDelete}
+      />
+    );
   return (
     <Modal
       visible={!!mode}
@@ -256,7 +275,7 @@ export default function Editor({
             shadowRadius: 40,
             shadowOffset: { width: 0, height: 16 },
             width: "100%",
-            maxWidth: mode === "journal" ? 720 : 550,
+            maxWidth: 550,
             maxHeight: "92%",
             alignSelf: "center",
           }}
@@ -272,15 +291,11 @@ export default function Editor({
             }}
           >
             <Text style={[s.body, { fontSize: 19 }]}>
-              {mode === "journal"
-                ? journal
-                  ? "Your journal entry"
-                  : "A page for today"
-                : mode === "transaction"
-                  ? "Add a transaction"
-                  : mode === "manual"
-                    ? "Manual attendance"
-                    : "Your internship details"}
+              {mode === "transaction"
+                ? "Add a transaction"
+                : mode === "manual"
+                  ? "Manual attendance"
+                  : "Your internship details"}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -302,29 +317,6 @@ export default function Editor({
                 onChange={setDate}
                 t={t}
               />
-            )}
-            {mode === "journal" && (
-              <>
-                <Field
-                  label="Title"
-                  value={title}
-                  onChange={setTitle}
-                  t={t}
-                  placeholder="What did today look like?"
-                />
-                <Field
-                  label="Notes & reflections"
-                  value={body}
-                  onChange={setBody}
-                  t={t}
-                  multiline
-                  placeholder="What you worked on. What you learned. What you’ll try next."
-                />
-                <Text style={s.small}>
-                  Drafts save automatically on this device. Click Save to add
-                  the entry to your journal.
-                </Text>
-              </>
             )}
             {mode === "transaction" && (
               <>

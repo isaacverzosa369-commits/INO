@@ -1,0 +1,93 @@
+import { test, expect } from "@playwright/test";
+test("mobile tools stay reachable and journal drafts survive editing and reload", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && m.text().includes("Unexpected text node"))
+      errors.push(m.text());
+  });
+  await page.addLocatorHandler(
+    page.getByRole("button", {
+      name: /Open a local workspace|Continue on this device/,
+    }),
+    async (b) => {
+      await b.click();
+    },
+  );
+  await page.goto("/web");
+  await page.getByRole("button", { name: "Calendar", exact: true }).click();
+  await expect(
+    page.getByText("A place for every day.", { exact: true }),
+  ).toBeVisible();
+  for (const name of ["Expenses", "Reports", "Settings"]) {
+    await page
+      .getByRole("button", { name: "More workspace tools", exact: true })
+      .click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp("/web/" + name.toLowerCase()));
+  }
+  await page.getByRole("button", { name: "Journal", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Write an entry", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Notes & reflections", exact: true })
+    .fill("Built the first prototype.\nA useful first day.");
+  await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  const card = page.getByRole("button", {
+    name: "Read journal: Built the first prototype.",
+    exact: true,
+  });
+  await expect(card).toBeVisible();
+  await card.click();
+  const body = page.getByRole("textbox", {
+    name: "Notes & reflections",
+    exact: true,
+  });
+  await page
+    .getByRole("button", { name: "Use prompt: For tomorrow", exact: true })
+    .click();
+  await expect(body).toHaveValue(
+    /Built the first prototype\.[\s\S]*The next thing I want to try/,
+  );
+  await page.getByRole("button", { name: "Close editor", exact: true }).click();
+  await page.reload();
+  await card.click();
+  await expect(body).toHaveValue(/The next thing I want to try/);
+  const recovered = await body.inputValue();
+  await body.fill("");
+  await page.getByRole("button", { name: "Close editor", exact: true }).click();
+  await card.click();
+  await expect(body).toHaveValue("");
+  await body.fill(recovered);
+  await expect
+    .poll(
+      async () =>
+        (
+          await page
+            .getByRole("button", { name: "Close editor", exact: true })
+            .boundingBox()
+        )?.y ?? 999,
+    )
+    .toBeLessThan(100);
+  await page.screenshot({ path: "artifacts/journal-writing-mobile.png" });
+  await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "Search journal", exact: true })
+    .fill("prototype");
+  await expect(card).toBeVisible();
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForFunction(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    );
+  }
+  await page.screenshot({ path: "artifacts/journal-desktop.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "artifacts/journal-mobile.png" });
+  expect(errors).toEqual([]);
+});

@@ -1,3 +1,4 @@
+import JournalNotebook from "./JournalNotebook";
 import DesktopNotebook from "./DesktopNotebook";
 import InternshipProgress from "./InternshipProgress";
 import MobileOverview from "./MobileOverview";
@@ -105,72 +106,7 @@ export function AttendanceScreen() {
   );
 }
 export function JournalScreen() {
-  const { data, t, open } = useApp(),
-    s = styles(t),
-    [search, setSearch] = useState("");
-  const entries = [...data.journals]
-    .filter((j) =>
-      `${j.title} ${j.body}`.toLowerCase().includes(search.toLowerCase()),
-    )
-    .sort((a, b) => b.date.localeCompare(a.date));
-  return (
-    <>
-      <PageTitle
-        title="A record of becoming."
-        subtitle="The work, the lessons, and everything in between."
-        action={
-          <Button t={t} icon={Plus} onPress={() => open("journal")}>
-            Write an entry
-          </Button>
-        }
-      />
-      <View
-        style={{
-          flexDirection: "row",
-          gap: 10,
-          alignItems: "center",
-          backgroundColor: t.surface,
-          borderWidth: 1,
-          borderColor: t.border,
-          borderRadius: 10,
-          paddingHorizontal: 15,
-          minHeight: 48,
-          marginBottom: 24,
-        }}
-      >
-        <Search size={16} color={t.muted} />
-        <TextInput
-          accessibilityLabel="Search journal"
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Find an entry…"
-          placeholderTextColor={t.muted}
-          style={{
-            flex: 1,
-            fontFamily: font.regular,
-            fontSize: 14,
-            color: t.text,
-            padding: 8,
-          }}
-        />
-      </View>
-      <View style={s.panel}>
-        <Heading
-          t={t}
-          title={`${entries.length} ${entries.length === 1 ? "entry" : "entries"}`}
-        />
-        {entries.length || !search ? (
-          <JournalRows entries={entries} />
-        ) : (
-          <Empty
-            t={t}
-            title="No matching entries"
-            body="Try another word or clear your search."
-          />
-        )}
-      </View>
-    </>
-  );
+  return <JournalNotebook />;
 }
 export function ExpensesScreen() {
   const { data, t, compact, now, open } = useApp(),

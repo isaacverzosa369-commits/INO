@@ -1,11 +1,16 @@
 import { useEffect, useRef } from "react";
 export const scrollTextRevealCss = `
 .download-site{--ease-out:cubic-bezier(.23,1,.32,1)}
-.download-site [data-scroll-text]{transition:opacity 480ms var(--ease-out),transform 480ms var(--ease-out)}
-.download-site [data-scroll-text="paragraph"]{transition-delay:70ms}
-.download-site [data-scroll-text][data-revealed="false"]{opacity:0;transform:translateY(16px)}
-@media(prefers-reduced-motion:reduce){.download-site [data-scroll-text]{opacity:1!important;transform:none!important;transition:none!important}}
-@media print{.download-site [data-scroll-text]{opacity:1!important;transform:none!important;transition:none!important}}
+.download-site h2>.reveal-line{display:block;overflow:hidden;padding-bottom:.13em;margin-bottom:-.13em;color:inherit!important;font:inherit!important}
+.download-site .reveal-line-inner{display:block;opacity:1;transform:translateY(0);transition:transform 850ms var(--ease-out),opacity 700ms var(--ease-out)}
+.download-site .reveal-line-inner>span{color:#77776f}
+.download-site .chapter-section .reveal-line-inner>span{color:#bdbdb3}
+.download-site .closing-content .reveal-line-inner>span{font-style:italic;font-weight:400}
+.download-site [data-scroll-text="heading"][data-revealed="false"] .reveal-line-inner{opacity:0;transform:translateY(110%)}
+.download-site [data-scroll-text="paragraph"]{transition:opacity 650ms var(--ease-out),transform 650ms var(--ease-out);transition-delay:160ms}
+.download-site [data-scroll-text="paragraph"][data-revealed="false"]{opacity:0;transform:translateY(28px)}
+@media(prefers-reduced-motion:reduce){.download-site [data-scroll-text],.download-site .reveal-line-inner{opacity:1!important;transform:none!important;transition:none!important}}
+@media print{.download-site [data-scroll-text],.download-site .reveal-line-inner{opacity:1!important;transform:none!important;transition:none!important}}
 `;
 export default function useScrollTextReveal() {
   const ref = useRef<HTMLDivElement>(null);
@@ -33,14 +38,14 @@ export default function useScrollTextReveal() {
         for (const entry of entries)
           if (entry.isIntersecting) reveal(entry.target as HTMLElement);
       },
-      { threshold: 0.1, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0.2, rootMargin: "0px 0px -24% 0px" },
     );
     for (const element of elements) {
       element.dataset.scrollText =
         element.tagName === "P" ? "paragraph" : "heading";
       const rect = element.getBoundingClientRect();
       element.dataset.revealed =
-        rect.top < window.innerHeight * 0.94 ? "true" : "false";
+        rect.top < window.innerHeight * 0.76 ? "true" : "false";
       if (element.dataset.revealed === "false") observer.observe(element);
     }
     const disable = () => {

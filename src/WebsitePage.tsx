@@ -1,3 +1,4 @@
+import ScrollRevealHeading from "./ScrollRevealHeading";
 import useScrollTextReveal, {
   scrollTextRevealCss,
 } from "./useScrollTextReveal";
@@ -143,11 +144,11 @@ export default function WebsitePage() {
         <section className="feature-section section wrap" id="features">
           <div className="section-heading">
             <div>
-              <h2>
+              <ScrollRevealHeading>
                 A home for the details.
                 <br />
                 <span>Room for the bigger picture.</span>
-              </h2>
+              </ScrollRevealHeading>
             </div>
             <p>
               Build a record of your internship as it happens, one ordinary day
@@ -159,11 +160,11 @@ export default function WebsitePage() {
         <section className="chapter-section section" id="about">
           <div className="wrap chapter-layout">
             <div className="chapter-copy">
-              <h2>
+              <ScrollRevealHeading>
                 You do the learning.
                 <br />
                 <span>Keep the story here.</span>
-              </h2>
+              </ScrollRevealHeading>
               <p>
                 Your internship is more than a total number of hours. Keep your
                 reflections, daily records, and progress together, ready for the
@@ -215,11 +216,11 @@ export default function WebsitePage() {
         <section className="guide-section section wrap" id="guide">
           <div className="section-heading">
             <div>
-              <h2>
+              <ScrollRevealHeading>
                 Your first day here.
                 <br />
                 <span>Four small steps.</span>
-              </h2>
+              </ScrollRevealHeading>
             </div>
             <p>
               A short introduction to your workspace. Start at the beginning or
@@ -268,11 +269,11 @@ export default function WebsitePage() {
               </div>
             </div>
             <div className="sync-copy">
-              <h2>
+              <ScrollRevealHeading>
                 Start on your own.
                 <br />
                 <span>Bring it together.</span>
-              </h2>
+              </ScrollRevealHeading>
               <p>
                 A local workspace keeps your records on the device you’re using.
                 Sign in to the same INO account to sync across your devices.
@@ -311,11 +312,11 @@ export default function WebsitePage() {
         </section>
         <section className="faq-section section wrap" id="faq">
           <div className="faq-intro">
-            <h2>
+            <ScrollRevealHeading>
               A few things
               <br />
               <span>you might wonder.</span>
-            </h2>
+            </ScrollRevealHeading>
             <p>Getting to know your new little workspace.</p>
           </div>
           <div className="faq-list">
@@ -332,11 +333,11 @@ export default function WebsitePage() {
         </section>
         <section className="closing-section">
           <div className="wrap closing-content">
-            <h2>
+            <ScrollRevealHeading>
               Make your days count.
               <br />
               <span>Keep what matters.</span>
-            </h2>
+            </ScrollRevealHeading>
             <p>Your time, your story, your internship. All together in INO.</p>
             <div className="store-row">
               <StoreBadge platform="ios" />

@@ -5,9 +5,16 @@ test("homepage text reveals once on scroll", async ({ page }) => {
   await page.goto("/");
   const heading = page.locator("main h2").first();
   await expect(heading).toHaveAttribute("data-revealed", "false");
+  await expect(heading.locator(".reveal-line-inner").first()).toHaveCSS(
+    "opacity",
+    "0",
+  );
   await heading.scrollIntoViewIfNeeded();
   await expect(heading).toHaveAttribute("data-revealed", "true");
-  await expect(heading).toHaveCSS("opacity", "1");
+  await expect(heading.locator(".reveal-line-inner").first()).toHaveCSS(
+    "opacity",
+    "1",
+  );
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(heading).toHaveAttribute("data-revealed", "true");
   await page.waitForFunction(

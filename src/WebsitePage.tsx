@@ -1,4 +1,3 @@
-import ProductShowcase from "./ProductShowcase";
 import WebsiteFaq from "./WebsiteFaq";
 import { footerFaqCss } from "./footerFaqStyles";
 import ScrollRevealHeading from "./ScrollRevealHeading";
@@ -144,7 +143,6 @@ export default function WebsitePage() {
           <div>Expenses</div>
           <div>Reports</div>
         </div>
-        <ProductShowcase />
         <section className="feature-section section wrap" id="features">
           <div className="section-heading">
             <div>

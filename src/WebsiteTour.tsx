@@ -194,7 +194,7 @@ export default function WebsiteTour() {
     </div>
   );
 }
-function FeaturePreview({ selected }: { selected: number }) {
+export function FeaturePreview({ selected }: { selected: number }) {
   const active = tour[selected];
   return (
     <div

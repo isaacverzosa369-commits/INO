@@ -29,3 +29,7 @@ The journal pairs a searchable entry collection with a full-screen phone writing
 ## Typeface and scroll showcase
 
 DM Sans is the sole application typeface: regular, medium, and semibold. Shared assets supply the public website, login, iOS/Android UI, and embedded report fonts; browser/system families are fallback only. Public headings use normal styling. The feature showcase uses four complete, full-width cards with their own descriptions and product previews. On viewports tall enough to fit each card, sticky positioning overlaps the cards while GSAP ScrollTrigger narrows rear layers as the next card arrives. The motion reverses with scroll. Attendance, Journal, Expenses, and Calendar each have a numbered card; the redundant feature selector is removed. On small screens, tall cards scroll completely before sticking at a height-aware offset, allowing the next card to overlap. Reduced-motion preferences keep cards in normal document flow. Animation contexts and triggers revert on resize and unmount.
+
+## Product preview gallery
+
+An original monochrome gallery introduces four labeled example screens. A pause control stops gallery motion and phone screen rotation; choosing a screen also pauses autoplay. Motion runs only while the section is visible and respects reduced-motion preferences. A browser-workspace panel links to the real web app. No rankings, awards, partnerships, or testimonials are implied.

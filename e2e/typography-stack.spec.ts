@@ -15,7 +15,7 @@ test("full feature cards overlap and narrow like the reference", async ({
   expect(initial).toBeGreaterThan(1100);
   const target = await page
     .locator("#feature-calendar")
-    .evaluate((e) => e.getBoundingClientRect().top + scrollY - 160);
+    .evaluate((e) => e.getBoundingClientRect().top + scrollY - 132);
   await page.evaluate(
     (y) => window.scrollTo({ top: y, behavior: "instant" }),
     target,
@@ -24,10 +24,10 @@ test("full feature cards overlap and narrow like the reference", async ({
     .poll(async () => (await first.boundingBox())!.width / initial)
     .toBeLessThan(0.94);
   await expect
-    .poll(async () => Math.abs((await last.boundingBox())!.y - 160))
+    .poll(async () => Math.abs((await last.boundingBox())!.y - 132))
     .toBeLessThan(3);
   await expect
-    .poll(async () => Math.abs((await first.boundingBox())!.y - 112))
+    .poll(async () => Math.abs((await first.boundingBox())!.y - 96))
     .toBeLessThan(3);
   await page.screenshot({ path: "artifacts/full-card-stack-desktop.png" });
   await expect(tour.locator(".tour-tabs")).toHaveCount(0);
@@ -43,8 +43,8 @@ test("full feature cards overlap and narrow like the reference", async ({
     .poll(async () => (await first.boundingBox())!.width / initial)
     .toBeGreaterThan(0.995);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(tour).not.toHaveAttribute("data-stacked", "true");
-  await expect(first).toHaveCSS("position", "relative");
+  await expect(tour).toHaveAttribute("data-stacked", "true");
+  await expect(first).toHaveCSS("position", "sticky");
   await page.locator("#feature-card-calendar").scrollIntoViewIfNeeded();
   await expect(page.locator("#feature-card-calendar")).toContainText(
     "A month in view.",

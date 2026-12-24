@@ -74,22 +74,27 @@ export default function WebsiteTour() {
       media = gsap.matchMedia();
       media.add("screen and (prefers-reduced-motion: no-preference)", () => {
         let ctx: ReturnType<typeof gsap.context> | undefined;
-        let enabled = false;
+        let layoutKey = "";
         let frame = 0;
         const configure = () => {
           frame = 0;
-          const fits = cards.every(
-            (card, i) =>
-              card.offsetHeight <= window.innerHeight - (112 + i * 16) - 24,
+          const viewport = window.visualViewport?.height ?? window.innerHeight;
+          const tops = cards.map((card, i) =>
+            Math.min(96 + i * 12, viewport - card.offsetHeight - 24 + i * 12),
           );
-          if (fits === enabled) return;
+          const nextKey = [
+            window.innerWidth,
+            Math.round(viewport),
+            ...cards.map((card) => card.offsetHeight),
+          ].join(":");
+          if (nextKey === layoutKey) return;
+          layoutKey = nextKey;
           ctx?.revert();
-          delete host.dataset.stacked;
-          enabled = fits;
-          if (!fits) return;
           host.dataset.stacked = "true";
           ctx = gsap.context(() => {
-            gsap.set(cards, { transformOrigin: "50% 0%" });
+            cards.forEach((card, i) =>
+              gsap.set(card, { top: tops[i], transformOrigin: "50% 0%" }),
+            );
             cards.slice(0, -1).forEach((card, i) => {
               gsap.to(card, {
                 scale: 1 - (0.07 / (cards.length - 1)) * (cards.length - i - 1),
@@ -97,7 +102,7 @@ export default function WebsiteTour() {
                 scrollTrigger: {
                   trigger: markers[i + 1],
                   start: "top bottom-=60",
-                  end: () => "top " + (112 + (i + 1) * 16),
+                  end: () => "top " + tops[i + 1],
                   scrub: 0.35,
                   invalidateOnRefresh: true,
                 },
@@ -112,11 +117,13 @@ export default function WebsiteTour() {
         const resize = new ResizeObserver(schedule);
         cards.forEach((card) => resize.observe(card));
         window.addEventListener("resize", schedule);
+        window.visualViewport?.addEventListener("resize", schedule);
         configure();
         return () => {
           cancelAnimationFrame(frame);
           resize.disconnect();
           window.removeEventListener("resize", schedule);
+          window.visualViewport?.removeEventListener("resize", schedule);
           ctx?.revert();
           delete host.dataset.stacked;
         };

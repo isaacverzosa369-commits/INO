@@ -6,17 +6,17 @@ import {
   NavigationControl,
   setWorkerUrl,
   getVersion,
-  type GeoJSONSource,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   type PurchaseWalk,
-  expenseWalkFrame,
+  walkPosition,
   expenseWalkPayments,
   expenseWalkRoute,
 } from "./expenseWalk";
 
 type Props = {
+  active: boolean;
   walk: PurchaseWalk;
   date: string;
   draw: React.RefObject<((progress: number) => void) | null>;
@@ -54,6 +54,9 @@ export default function ExpenseMap3D(props: Props) {
     if (!container.current) return;
     setWorkerUrl(`/maplibre-worker.js?v=${getVersion()}`);
     const { draw, clock, walk } = props;
+    const mobile =
+      window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 800;
+    const initialPitch = mobile ? 48 : 58;
     completed.current = false;
     follow.current = true;
     setFollowing(true);
@@ -61,14 +64,30 @@ export default function ExpenseMap3D(props: Props) {
     let previousPoint = -1;
     let target: [number, number] = [0, 0];
     let lastCamera = 0;
-    let followPitch = 58,
+    let slowFrames = 0;
+    let lightweight = false;
+    let followPitch = initialPitch,
       followZoom = 16.1;
     // Time-based damping keeps corners continuous across refresh rates.
     const track = (now: number) => {
       cameraRequest = 0;
-      if (!follow.current || completed.current || live.current.reduced) return;
+      if (
+        !live.current.active ||
+        !follow.current ||
+        completed.current ||
+        live.current.reduced
+      )
+        return;
       const dt = Math.min(64, Math.max(0, now - lastCamera));
       lastCamera = now;
+      // Drop the extra resolution only after sustained frame pressure.
+      if (mobile && !lightweight) {
+        slowFrames = dt > 32 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+        if (slowFrames >= 12) {
+          lightweight = true;
+          if (map.getPixelRatio() > 1) map.setPixelRatio(1);
+        }
+      }
       const center = map.getCenter();
       const alpha = 1 - Math.exp(-dt / 105);
       const dx = target[0] - center.lng,
@@ -98,7 +117,7 @@ export default function ExpenseMap3D(props: Props) {
         style: "https://tiles.openfreemap.org/styles/positron",
         center: route[0],
         zoom: 16.1,
-        pitch: 58,
+        pitch: initialPitch,
         bearing: -25,
         bearingSnap: 0,
         dragRotate: { around: "center", movement: "linear" },
@@ -107,7 +126,25 @@ export default function ExpenseMap3D(props: Props) {
         maxZoom: 19,
         minZoom: 0,
         attributionControl: { compact: true },
-        canvasContextAttributes: { antialias: true },
+        pixelRatio: mobile
+          ? Math.min(window.devicePixelRatio, 1.25)
+          : undefined,
+        canvasContextAttributes: { antialias: !mobile },
+        fadeDuration: mobile ? 0 : 200,
+        transformStyle: (_previous, style) =>
+          mobile
+            ? {
+                ...style,
+                layers: style.layers.filter((layer) =>
+                  layer.type === "symbol"
+                    ? layer.id === "highway-name-major" ||
+                      layer.id === "label_city"
+                    : !/^(aeroway|boundary|railway.*dashline|highway_.*casing)/.test(
+                        layer.id,
+                      ),
+                ),
+              }
+            : style,
       });
     } catch {
       live.current.onUnavailable();
@@ -221,46 +258,41 @@ export default function ExpenseMap3D(props: Props) {
               ["get", "render_min_height"],
               0,
             ],
-            "fill-extrusion-opacity": 0.94,
+            "fill-extrusion-opacity": mobile ? 1 : 0.94,
           },
         },
         label,
       );
       if (!walk) {
-        map.addSource("ino-route-outline", {
-          type: "geojson",
-          tolerance: 0,
-          data: routeData(route),
-        });
+        // Upload the route once. Move the color boundary instead of rebuilding vector tiles.
         map.addSource("ino-route", {
           type: "geojson",
+          lineMetrics: true,
           tolerance: 0,
-          data: routeData([route[0], route[0]]),
-        });
-        map.addLayer({
-          id: "ino-route-outline",
-          type: "line",
-          source: "ino-route-outline",
-          layout: { "line-cap": "round", "line-join": "round" },
-          paint: {
-            "line-color": "#53529c",
-            "line-opacity": 0.18,
-            "line-width": 4,
-          },
+          data: routeData(route),
         });
         map.addLayer({
           id: "ino-route-halo",
           type: "line",
           source: "ino-route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#fff", "line-width": 8 },
+          paint: { "line-color": "#ffffff99", "line-width": 7 },
         });
         map.addLayer({
           id: "ino-route",
           type: "line",
           source: "ino-route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#53529c", "line-width": 4 },
+          paint: {
+            "line-gradient": [
+              "step",
+              ["line-progress"],
+              "#53529c",
+              0,
+              "#53529c44",
+            ],
+            "line-width": 4,
+          },
         });
         walker.addTo(map);
       }
@@ -274,7 +306,8 @@ export default function ExpenseMap3D(props: Props) {
         .slice(0, 3)
         .map((p) => p.id);
       const paint = (progress: number) => {
-        const { date, reduced } = live.current;
+        if (!live.current.active) return;
+        const { reduced } = live.current;
         const now = performance.now();
         if (
           walk &&
@@ -283,18 +316,29 @@ export default function ExpenseMap3D(props: Props) {
           !reduced
         )
           return;
-        const frame = walk?.frame(progress) ?? expenseWalkFrame(date, progress);
+        const pos = walk ? null : walkPosition(progress);
+        const frame = walk
+          ? walk.frame(progress)
+          : {
+              coordinate: pos!.coordinate,
+              payments: all.filter((p) => p.progress <= progress),
+            };
         if (
-          !walk &&
-          (now - lastPaint >= 40 ||
+          pos &&
+          (now - lastPaint >= (lightweight ? 100 : 50) ||
             progress === 1 ||
-            !cameraRequest ||
+            progress === 0 ||
+            progress < lastProgress ||
             Math.abs(progress - lastProgress) > 0.01)
         ) {
           lastPaint = now;
-          (map.getSource("ino-route") as GeoJSONSource).setData(
-            routeData(frame.path.map((p) => [p[1], p[0]])),
-          );
+          map.setPaintProperty("ino-route", "line-gradient", [
+            "step",
+            ["line-progress"],
+            "#53529c",
+            pos.routeFraction,
+            "#53529c44",
+          ]);
         }
         if (lastCount !== frame.payments.length || summary !== progress >= 1) {
           summary = progress >= 1;
@@ -410,17 +454,25 @@ export default function ExpenseMap3D(props: Props) {
     };
   }, [props.walk]);
   useEffect(() => {
-    update.current();
-  }, [props.date, props.reduced]);
+    if (props.active) update.current();
+    else mapRef.current?.stop();
+  }, [props.date, props.reduced, props.active]);
 
   return (
     <div
       className="expense-walk-map walk-map-3d"
+      style={{
+        height: "100%",
+        position: "absolute",
+        inset: 0,
+        visibility: props.active ? "visible" : "hidden",
+      }}
+      aria-hidden={!props.active}
       data-testid="expense-map-3d"
       aria-label="3D expense map with buildings"
     >
       <style>{`
-      .walk-map-3d{min-height:220px}.walk-3d-canvas{position:absolute;inset:0}
+      .walk-map-3d{min-height:0;contain:strict}.walk-3d-canvas{position:absolute;inset:0}
       .walk-3d-person{width:42px;height:42px;border:3px solid white;border-radius:50%;background:#53529c;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px #0003}
       .walk-3d-payment{display:flex;align-items:center;gap:7px;background:#fff;color:#222;padding:6px 9px;border-radius:16px;box-shadow:0 3px 12px #0002;font:12px "DM Sans",sans-serif;max-width:180px}.walk-3d-payment strong,.walk-3d-payment small{display:block}.walk-3d-payment small{font-size:10px;margin-top:2px}.walk-3d-dot{display:block;width:10px;height:10px;border-radius:50%;flex-shrink:0}
       .walk-3d-follow{position:absolute;bottom:36px;left:12px;z-index:2;border:1px solid #ddd;border-radius:12px;background:#fff;color:#222;padding:12px;font-size:12px;min-height:44px}

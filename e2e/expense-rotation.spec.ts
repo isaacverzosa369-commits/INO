@@ -87,4 +87,17 @@ test("3D rotation keeps following during right drag and two finger twist", async
   await expect(button("Follow replay")).toBeVisible();
   await button("Follow replay").click();
   await expect(button("Follow replay")).toHaveCount(0);
+  const original = await canvas.elementHandle();
+  await button("Switch to 2D map").click();
+  const trail = page.locator(".walk-replay polyline[stroke-dasharray]");
+  const start = await trail.getAttribute("stroke-dashoffset");
+  await expect
+    .poll(() => trail.getAttribute("stroke-dashoffset"))
+    .not.toBe(start);
+  await button("Switch to 3D map").click();
+  await expect(canvas).toBeVisible();
+  expect(
+    await canvas.evaluate((node, previous) => node === previous, original),
+  ).toBe(true);
+  await expect(walker).toBeVisible();
 });

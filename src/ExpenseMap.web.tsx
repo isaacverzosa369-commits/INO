@@ -17,6 +17,7 @@ import {
   type PurchaseWalk,
   expenseWalkPayments,
   expenseWalkFrame,
+  walkPosition,
 } from "./expenseWalk";
 
 const colors: Record<string, string> = {
@@ -37,11 +38,15 @@ function WalkMap({
   date,
   progress,
   preview = false,
+  draw,
+  clock,
   walk,
 }: {
   date: string;
   progress: number;
   preview?: boolean;
+  draw?: React.RefObject<((value: number) => void) | null>;
+  clock?: React.RefObject<number>;
   walk: PurchaseWalk;
 }) {
   const expenseWalkRoute = walk?.route ?? demoRoute;
@@ -85,6 +90,29 @@ function WalkMap({
     const p = project(lat, lon, zoom);
     return [p.x - left, p.y - top];
   };
+  const marker = useRef<SVGGElement>(null);
+  const trail = useRef<SVGPolylineElement>(null);
+  // Keep the tile grid and SVG points unchanged between payment stops.
+  React.useLayoutEffect(() => {
+    if (!draw || !clock || walk) return;
+    const paint = (value: number) => {
+      const { coordinate, routeFraction } = walkPosition(value);
+      const [x, y] = local(coordinate[0], coordinate[1]);
+      marker.current?.setAttribute(
+        "transform",
+        "translate(" + x + " " + y + ")",
+      );
+      trail.current?.setAttribute(
+        "stroke-dashoffset",
+        String(1 - routeFraction),
+      );
+    };
+    draw.current = paint;
+    paint(clock.current);
+    return () => {
+      draw.current = null;
+    };
+  }, [draw, clock, walk, zoom, left, top, progress]);
   const tiles = [];
   for (
     let y = Math.floor(top / 256);
@@ -125,6 +153,7 @@ function WalkMap({
     <div
       ref={ref}
       className="expense-walk-map"
+      style={preview ? undefined : { height: "100%" }}
       role="img"
       aria-label={
         walk
@@ -153,8 +182,12 @@ function WalkMap({
               strokeLinejoin="round"
             />
             <polyline
-              points={frame.path
-                .map((p) => local(p[0], p[1]).join(","))
+              ref={trail}
+              pathLength={1}
+              strokeDasharray="1 1"
+              strokeDashoffset={preview ? 0 : 1}
+              points={expenseWalkRoute
+                .map(([lat, lon]) => local(lat, lon).join(","))
                 .join(" ")}
               fill="none"
               stroke="#53529c"
@@ -182,7 +215,7 @@ function WalkMap({
           );
         })}
         {!preview && progress < 1 && (
-          <g transform={`translate(${position.join(",")})`}>
+          <g ref={marker} transform={`translate(${position.join(",")})`}>
             <circle r="13" fill="#53529c" stroke="white" strokeWidth="3" />
             <circle r="3" fill="white" />
           </g>
@@ -247,9 +280,10 @@ export default function ExpenseMap({ date }: { date: string }) {
   const [unavailable3D, setUnavailable3D] = useState(false);
   const clock = useRef(0);
   const draw = useRef<((progress: number) => void) | null>(null);
+  const flatDraw = useRef<((value: number) => void) | null>(null);
   const setProgress = (value: number) => {
     clock.current = value;
-    draw.current?.(value);
+    (threeD ? draw : flatDraw).current?.(value);
     publishProgress(value);
   };
   const resume = useRef(false);
@@ -282,11 +316,16 @@ export default function ExpenseMap({ date }: { date: string }) {
     const tick = (now: number) => {
       const delta = Math.min(64, Math.max(0, now - previous));
       previous = now;
+      // Wait for the first map frame so a slow network cannot skip the start.
+      if (threeD && !draw.current) {
+        request = requestAnimationFrame(tick);
+        return;
+      }
       const value = Math.min(1, clock.current + (delta * speed) / 24000);
       clock.current = value;
       // The map draws at display cadence. React only needs to refresh the readout.
-      draw.current?.(value);
-      if (!threeD || now - lastPublished >= 75 || value === 1) {
+      (threeD ? draw : flatDraw).current?.(value);
+      if (now - lastPublished >= 100 || value === 1) {
         publishProgress(value);
         lastPublished = now;
       }
@@ -372,7 +411,8 @@ export default function ExpenseMap({ date }: { date: string }) {
             <MapPin size={20} />
           </div>
           <span className="walk-demo-tag">
-            {walk ? "SAVED EXPENSES" : "FICTIONAL DEMO - MANILA, PHILIPPINES"} - {date}
+            {walk ? "SAVED EXPENSES" : "FICTIONAL DEMO - MANILA, PHILIPPINES"} -{" "}
+            {date}
           </span>
           <strong className="walk-card-total">{money(total)}</strong>
           <p>
@@ -434,21 +474,32 @@ export default function ExpenseMap({ date }: { date: string }) {
                 <strong>{money(frame.total)}</strong>
               </div>
             </header>
-            {opened &&
-              (threeD ? (
+            <div
+              style={{
+                position: "relative",
+                flex: 1,
+                minHeight: 170,
+                overflow: "hidden",
+              }}
+            >
+              {opened && !unavailable3D && (
                 <Suspense
                   fallback={
-                    <div className="expense-walk-map" role="status">
+                    <div
+                      hidden={!threeD}
+                      className="expense-walk-map"
+                      role="status"
+                    >
                       Loading 3D map…
                     </div>
                   }
                 >
                   <ExpenseMap3D
+                    active={threeD}
                     draw={draw}
                     clock={clock}
                     walk={walk}
                     date={date}
-
                     reduced={reduced}
                     onUnavailable={() => {
                       setUnavailable3D(true);
@@ -456,9 +507,17 @@ export default function ExpenseMap({ date }: { date: string }) {
                     }}
                   />
                 </Suspense>
-              ) : (
-                <WalkMap walk={walk} date={date} progress={progress} />
-              ))}
+              )}
+              {opened && !threeD && (
+                <PreviewMap
+                  walk={walk}
+                  date={date}
+                  progress={progress >= 1 ? 1 : (current?.progress ?? 0)}
+                  draw={flatDraw}
+                  clock={clock}
+                />
+              )}
+            </div>
             <footer className="walk-controls">
               <div
                 style={{

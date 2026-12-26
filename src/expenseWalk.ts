@@ -321,7 +321,7 @@ export function expenseWalkPayments(date: string) {
     },
   ];
 }
-export function expenseWalkFrame(date: string, progress: number) {
+export function walkPosition(progress: number) {
   const elapsed = Math.max(0, Math.min(1, progress));
   const leg = times.findIndex((t) => t > elapsed);
   let index = stops.at(-1)!;
@@ -342,6 +342,20 @@ export function expenseWalkFrame(date: string, progress: number) {
     a[0] + (b[0] - a[0]) * fraction,
     a[1] + (b[1] - a[1]) * fraction,
   ];
+  const travelled =
+    distance[index] +
+    (distance[index + 1] === undefined
+      ? 0
+      : (distance[index + 1] - distance[index]) * fraction);
+  return {
+    coordinate,
+    index,
+    routeFraction: travelled / distance[distance.length - 1],
+  };
+}
+export function expenseWalkFrame(date: string, progress: number) {
+  const elapsed = Math.max(0, Math.min(1, progress));
+  const { coordinate, index } = walkPosition(elapsed);
   const payments = expenseWalkPayments(date).filter(
     (p) => p.progress <= elapsed,
   );

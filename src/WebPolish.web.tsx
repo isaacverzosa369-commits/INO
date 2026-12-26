@@ -2,6 +2,21 @@ import { fontFacesCss } from "./typography";
 import React from "react";
 
 export default function WebPolish() {
+  React.useEffect(() => {
+    // Text fields match :focus-visible even after a tap. Keep the ring for Tab navigation.
+    const root = document.documentElement;
+    const pointer = () => root.setAttribute("data-ino-pointer", "");
+    const keyboard = (event: KeyboardEvent) => {
+      if (event.key === "Tab") root.removeAttribute("data-ino-pointer");
+    };
+    document.addEventListener("pointerdown", pointer, true);
+    document.addEventListener("keydown", keyboard, true);
+    return () => {
+      document.removeEventListener("pointerdown", pointer, true);
+      document.removeEventListener("keydown", keyboard, true);
+      root.removeAttribute("data-ino-pointer");
+    };
+  }, []);
   return React.createElement(
     "style",
     null,
@@ -20,6 +35,9 @@ export default function WebPolish() {
     [role="button"]:active { transition-duration: 60ms; }
     [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible {
       outline: 3px solid #9BA8AB; outline-offset: 3px;
+    }
+    html[data-ino-pointer] :is(input, textarea, select, button, a, [role="button"], [contenteditable]):focus {
+      outline: none !important;
     }
     input, textarea { transition: border-color 160ms ease, background-color 160ms ease; }
     ::selection { background: #4A5C6A80; }

@@ -3,10 +3,28 @@ import { strict as assert } from "node:assert";
 import {
   purchaseWalk,
   replayCue,
+  walkPosition,
   expenseWalkFrame,
   expenseWalkPayments,
   expenseWalkRoute,
 } from "../src/expenseWalk.ts";
+
+test("the walker slows into every payment without overshooting or reversing", () => {
+  const stops = expenseWalkPayments("2026-10-18");
+  const duration = stops.length * 4500;
+  let previous = 0;
+  for (let ms = 0; ms <= duration; ms++) {
+    const cue = replayCue(ms / duration, stops, false);
+    const end = stops[cue.index].progress;
+    assert.ok(cue.position <= end, "passed the next payment at " + ms);
+    if (cue.count > cue.index) assert.equal(cue.position, end);
+    const distance = walkPosition(cue.position).routeFraction;
+    assert.ok(distance >= previous, "moved backward at " + ms);
+    assert.ok(distance - previous < 0.001, "jumped forward at " + ms);
+    previous = distance;
+  }
+  assert.equal(previous, 1);
+});
 
 test("expense replay totals occur at payment stops and reverse when scrubbing", () => {
   const date = "2026-10-18";

@@ -436,7 +436,8 @@ export function replayCue(
     phase < ramp
       ? (phase * phase) / (2 * ramp)
       : phase > 1 - ramp
-        ? 1 - (1 - phase) ** 2 / (2 * ramp)
+        // Mirror the acceleration ramp about the unnormalized travel distance.
+        ? 1 - ramp - (1 - phase) ** 2 / (2 * ramp)
         : phase - ramp / 2;
   const position =
     saved || phase === 1 ? to : from + ((to - from) * eased) / (1 - ramp);

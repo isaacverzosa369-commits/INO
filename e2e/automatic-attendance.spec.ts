@@ -20,11 +20,15 @@ test("local calendar marks Philippine holidays and explains signed-in scheduling
     ),
   ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
+  // Wait for the workspace to replace the desktop sidebar after resize.
+  await expect(
+    page.getByRole("button", { name: "More workspace tools" }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
 });
 
 test("signed-in user saves a weekly schedule and answers the holiday notification", async ({

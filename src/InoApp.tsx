@@ -1,3 +1,4 @@
+import { FirstRunTutorial } from "./GettingStarted";
 import { useThemeTransition } from "./useThemeTransition";
 import Svg, { Path } from "react-native-svg";
 import WorkspaceSkeleton from "./WorkspaceSkeleton";
@@ -1059,6 +1060,12 @@ export default function InoApp() {
             </Pressable>
           </View>
         ) : null}
+        {session && (
+          <FirstRunTutorial
+            key={session.user.id}
+            blocked={!!dialog || quickAdd || leaving}
+          />
+        )}
         <Editor
           key={`${dialog}-${journal?.id}-${attendance?.id}`}
           attendance={attendance}

@@ -553,7 +553,7 @@ export default function SettingsNotebook({
           </View>
         </View>
       )}
-      {show("help guide setup getting started") && (
+      {show("help guide setup getting started tutorial walkthrough") && (
         <View>
           {section("A LITTLE GUIDANCE")}
           <Pressable
@@ -569,10 +569,10 @@ export default function SettingsNotebook({
               <Text
                 style={{ fontFamily: font.medium, fontSize: 16, color: t.text }}
               >
-                Get to know your notebook
+                Replay the tutorial
               </Text>
               <Text style={[s.small, { lineHeight: 20 }]}>
-                A short guide to making INO yours.
+                Practice clocking in and explore your notebook.
               </Text>
             </View>
             <ChevronRight size={18} color={t.muted} />
@@ -646,7 +646,7 @@ export default function SettingsNotebook({
         </View>
       )}
       {!show(
-        "account sign in sync cloud profile internship name school company position hours timezone currency details appearance theme light dark sounds preferences data backup storage export restore local json csv help guide setup getting started about ino version privacy",
+        "account sign in sync cloud profile internship name school company position hours timezone currency details appearance theme light dark sounds preferences data backup storage export restore local json csv help guide setup getting started tutorial walkthrough about ino version privacy",
       ) && (
         <Text style={[s.small, { textAlign: "center", padding: 20 }]}>
           No matching settings. Try another word.

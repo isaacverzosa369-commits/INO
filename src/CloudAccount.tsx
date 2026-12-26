@@ -121,7 +121,7 @@ export default function CloudAccount({
           password,
           options: {
             emailRedirectTo: redirectTo,
-            data: { full_name: fullName.trim() },
+            data: { full_name: fullName.trim(), ino_tutorial: 1 },
           },
         });
         if (error) throw error;

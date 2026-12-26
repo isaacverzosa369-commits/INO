@@ -44,6 +44,7 @@ export type Settings = {
   allowance: number;
   theme: "light" | "dark";
   soundEffects?: boolean;
+  tutorialStep?: number | "complete" | "skipped";
   timezone: string;
   currency: string;
 };

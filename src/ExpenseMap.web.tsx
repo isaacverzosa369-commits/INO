@@ -18,6 +18,7 @@ import {
   expenseWalkPayments,
   expenseWalkFrame,
   walkPosition,
+  replayCue,
 } from "./expenseWalk";
 
 const colors: Record<string, string> = {
@@ -38,6 +39,9 @@ function WalkMap({
   date,
   progress,
   preview = false,
+  shown,
+  expanded = true,
+  finished,
   draw,
   clock,
   walk,
@@ -45,6 +49,9 @@ function WalkMap({
   date: string;
   progress: number;
   preview?: boolean;
+  shown?: number;
+  expanded?: boolean;
+  finished?: boolean;
   draw?: React.RefObject<((value: number) => void) | null>;
   clock?: React.RefObject<number>;
   walk: PurchaseWalk;
@@ -90,14 +97,29 @@ function WalkMap({
     const p = project(lat, lon, zoom);
     return [p.x - left, p.y - top];
   };
+  const scene = useRef<HTMLDivElement>(null);
   const marker = useRef<SVGGElement>(null);
   const trail = useRef<SVGPolylineElement>(null);
   // Keep the tile grid and SVG points unchanged between payment stops.
   React.useLayoutEffect(() => {
     if (!draw || !clock || walk) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const paint = (value: number) => {
-      const { coordinate, routeFraction } = walkPosition(value);
+      const cue = replayCue(value, payments, false);
+      const { coordinate, routeFraction } = walkPosition(cue.position);
       const [x, y] = local(coordinate[0], coordinate[1]);
+      if (scene.current) {
+        const scale = reduce.matches ? 0 : cue.focus * 0.09;
+        scene.current.style.transform = scale
+          ? "translate(" +
+            -x * scale +
+            "px," +
+            -y * scale +
+            "px) scale(" +
+            (1 + scale) +
+            ")"
+          : "none";
+      }
       marker.current?.setAttribute(
         "transform",
         "translate(" + x + " " + y + ")",
@@ -144,6 +166,9 @@ function WalkMap({
       );
   const frame = walk?.frame(progress) ?? expenseWalkFrame(date, progress);
   const payments = walk?.payments ?? expenseWalkPayments(date);
+  const visible =
+    shown === undefined ? frame.payments : payments.slice(0, shown);
+  const complete = finished ?? progress >= 1;
   const largest = [...payments]
     .sort((a, b) => b.cents - a.cents)
     .slice(0, 3)
@@ -161,92 +186,95 @@ function WalkMap({
           : "Map of a fictional spending walk through Manila"
       }
     >
-      {tiles}
-      <svg
-        width={size.width}
-        height={size.height}
-        style={{ position: "absolute", inset: 0 }}
-        aria-hidden="true"
+      <div
+        ref={scene}
+        style={{ position: "absolute", inset: 0, transformOrigin: "0 0" }}
       >
-        {!walk && (
-          <>
-            <polyline
-              points={expenseWalkRoute
-                .map(([lat, lon]) => local(lat, lon).join(","))
-                .join(" ")}
-              fill="none"
-              stroke="#53529c"
-              strokeOpacity=".22"
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <polyline
-              ref={trail}
-              pathLength={1}
-              strokeDasharray="1 1"
-              strokeDashoffset={preview ? 0 : 1}
-              points={expenseWalkRoute
-                .map(([lat, lon]) => local(lat, lon).join(","))
-                .join(" ")}
-              fill="none"
-              stroke="#53529c"
-              strokeWidth={preview ? 3 : 5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </>
-        )}{" "}
-        {frame.payments.map((p) => {
-          const [x, y] = local(
-            expenseWalkRoute[p.index][0],
-            expenseWalkRoute[p.index][1],
-          );
-          return (
-            <circle
-              key={p.id}
-              cx={x}
-              cy={y}
-              r={preview ? 5 : 7}
-              fill={colors[p.category] ?? "#53529c"}
-              stroke="white"
-              strokeWidth="2"
-            />
-          );
-        })}
-        {!preview && progress < 1 && (
-          <g ref={marker} transform={`translate(${position.join(",")})`}>
-            <circle r="13" fill="#53529c" stroke="white" strokeWidth="3" />
-            <circle r="3" fill="white" />
-          </g>
-        )}
-      </svg>
-      {!preview &&
-        frame.payments
-          .filter((p) =>
-            progress >= 1
-              ? largest.includes(p.id)
-              : p.id === frame.payments.at(-1)?.id,
-          )
-          .map((p) => {
+        {tiles}
+        <svg
+          width={size.width}
+          height={size.height}
+          style={{ position: "absolute", inset: 0 }}
+          aria-hidden="true"
+        >
+          {!walk && (
+            <>
+              <polyline
+                points={expenseWalkRoute
+                  .map(([lat, lon]) => local(lat, lon).join(","))
+                  .join(" ")}
+                fill="none"
+                stroke="#53529c"
+                strokeOpacity=".22"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <polyline
+                ref={trail}
+                pathLength={1}
+                strokeDasharray="1 1"
+                strokeDashoffset={preview ? 0 : 1}
+                points={expenseWalkRoute
+                  .map(([lat, lon]) => local(lat, lon).join(","))
+                  .join(" ")}
+                fill="none"
+                stroke="#53529c"
+                strokeWidth={preview ? 3 : 5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </>
+          )}{" "}
+          {visible.map((p) => {
             const [x, y] = local(
               expenseWalkRoute[p.index][0],
               expenseWalkRoute[p.index][1],
             );
             return (
-              <div
+              <circle
                 key={p.id}
-                className="walk-payment-pin"
-                style={{
-                  left: Math.max(70, Math.min(size.width - 70, x)),
-                  top: Math.max(30, y - 38),
-                }}
-              >
-                <strong>{money(p.cents)}</strong>
-                {progress < 1 && <span>{p.merchant}</span>}
-              </div>
+                cx={x}
+                cy={y}
+                r={preview ? 5 : 7}
+                fill={colors[p.category] ?? "#53529c"}
+                stroke="white"
+                strokeWidth="2"
+              />
             );
           })}
+          {!preview && !complete && !walk && (
+            <g ref={marker} transform={`translate(${position.join(",")})`}>
+              <circle r="13" fill="#53529c" stroke="white" strokeWidth="3" />
+              <circle r="3" fill="white" />
+            </g>
+          )}
+        </svg>
+        {!preview &&
+          visible
+            .filter((p) =>
+              complete ? largest.includes(p.id) : p.id === visible.at(-1)?.id,
+            )
+            .map((p) => {
+              const [x, y] = local(
+                expenseWalkRoute[p.index][0],
+                expenseWalkRoute[p.index][1],
+              );
+              return (
+                <div
+                  key={p.id}
+                  className="walk-payment-pin"
+                  style={{
+                    left: Math.max(70, Math.min(size.width - 70, x)),
+                    top: Math.max(30, y - 38),
+                  }}
+                >
+                  <strong>{money(p.cents)}</strong>
+                  {!complete && expanded && <span>{p.merchant}</span>}
+                </div>
+              );
+            })}
+      </div>
       {failed && (
         <div className="walk-map-error">
           Map tiles unavailable. The illustrated route still works.
@@ -271,6 +299,11 @@ export default function ExpenseMap({ date }: { date: string }) {
     () => purchaseWalk(date, data.transactions),
     [date, data.transactions],
   );
+  const payments = React.useMemo(
+    () => walk?.payments ?? expenseWalkPayments(date),
+    [walk, date],
+  );
+  const duration = payments.length * (walk ? 3400 : 4500);
   const [opened, setOpened] = useState(false),
     [progress, publishProgress] = useState(0),
     [playing, setPlaying] = useState(false);
@@ -321,7 +354,7 @@ export default function ExpenseMap({ date }: { date: string }) {
         request = requestAnimationFrame(tick);
         return;
       }
-      const value = Math.min(1, clock.current + (delta * speed) / 24000);
+      const value = Math.min(1, clock.current + (delta * speed) / duration);
       clock.current = value;
       // The map draws at display cadence. React only needs to refresh the readout.
       (threeD ? draw : flatDraw).current?.(value);
@@ -333,17 +366,27 @@ export default function ExpenseMap({ date }: { date: string }) {
     };
     request = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(request);
-  }, [playing, opened, speed, threeD]);
+  }, [playing, opened, speed, threeD, duration]);
   useEffect(() => {
     if (!playing) publishProgress(clock.current);
   }, [playing]);
   useEffect(() => {
     if (progress >= 1) setPlaying(false);
   }, [progress]);
-  const payments = walk?.payments ?? expenseWalkPayments(date),
-    total = payments.reduce((sum, p) => sum + p.cents, 0);
-  const frame = walk?.frame(progress) ?? expenseWalkFrame(date, progress),
-    current = frame.payments.at(-1);
+  const total = payments.reduce((sum, p) => sum + p.cents, 0);
+  const cue = replayCue(progress, payments, !!walk);
+  const frame =
+    walk?.frame(cue.position) ?? expenseWalkFrame(date, cue.position);
+  const current = payments[cue.count - 1];
+  const displayed = payments
+    .slice(0, cue.index + Number(cue.paid))
+    .reduce((sum, p) => sum + p.cents, 0);
+  const categories = React.useMemo(() => {
+    const amounts = new Map<string, number>();
+    for (const p of payments)
+      amounts.set(p.category, (amounts.get(p.category) ?? 0) + p.cents);
+    return Array.from(amounts).sort((a, b) => b[1] - a[1]);
+  }, [payments]);
   const actualCount = data.transactions.filter(
     (p) => p.date === date && p.kind === "expense",
   ).length;
@@ -354,8 +397,8 @@ export default function ExpenseMap({ date }: { date: string }) {
   const start = () => {
     setProgress(0);
     setOpened(true);
-    if (walk?.payments.length === 1) setProgress(1);
-    setPlaying(!reduced && walk?.payments.length !== 1);
+
+    setPlaying(!reduced);
   };
   const variables = {
     "--walk-bg": t.surface,
@@ -372,6 +415,44 @@ export default function ExpenseMap({ date }: { date: string }) {
   .expense-walk-map{position:relative;overflow:hidden;background:#e9e7df;flex:1;min-height:170px;width:100%}.walk-attribution{position:absolute;bottom:4px;right:4px;background:#fffffff0;color:#303030;font-size:10px;padding:3px 5px;z-index:3}.walk-payment-pin{position:absolute;transform:translate(-50%,-50%);padding:7px 11px;background:#fff;color:#202020;box-shadow:0 3px 12px #0002;border-radius:12px;display:grid;gap:2px;text-align:center;font-size:14px;width:max-content;max-width:145px}.walk-payment-pin span{font-size:10px}.walk-map-error{position:absolute;top:8px;left:8px;right:8px;background:#fffffff0;padding:8px;color:#333;font-size:11px;z-index:2}
   .walk-replay{height:100%;width:100%;display:flex;flex-direction:column;max-width:1100px;margin:auto}.walk-replay-header{display:flex;justify-content:space-between;align-items:center;padding:16px;gap:12px;border-bottom:1px solid var(--walk-line)}.walk-replay-header small{color:var(--walk-muted);font-size:11px}.walk-replay-header strong{display:block;font-size:25px;font-variant-numeric:tabular-nums;letter-spacing:-.6px}.walk-round{border:1px solid var(--walk-line);background:var(--walk-raised);color:var(--walk-fg);width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
   .walk-controls{overflow:auto;max-height:55%;overflow-wrap:anywhere;padding:16px;display:grid;gap:12px;border-top:1px solid var(--walk-line);padding-bottom:max(16px,env(safe-area-inset-bottom))}.walk-transport{display:flex;align-items:center;gap:12px}.walk-transport input{width:100%;accent-color:#53529c;min-height:36px}.walk-transport label{flex:1;min-width:0}.walk-time-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--walk-muted)}.walk-note{font-size:11px;color:var(--walk-muted);line-height:1.5;margin:0}.walk-summary-row{display:flex;justify-content:space-between;font-size:13px;gap:10px}.walk-summary-row span{display:flex;align-items:center;gap:8px}.walk-category-dot{width:7px;height:7px;border-radius:50%;display:inline-block}.walk-demo-tag{font-size:10px;letter-spacing:1px;color:var(--walk-muted)}
+  .walk-scrub{position:relative;display:flex;margin:0 6px}.walk-scrub i{position:absolute;pointer-events:none;top:50%;width:8px;height:8px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1px var(--walk-bg);z-index:1}.walk-scrub input{margin:0 -6px;width:calc(100% + 12px)}
+  .walk-breakdown{height:7px;display:flex;overflow:hidden;border-radius:9px;gap:1px;transform-origin:left}
+  @media(prefers-reduced-motion:no-preference){
+  @keyframes walk-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes walk-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .walk-tally span,.walk-summary-row,.walk-transport{animation:walk-rise .34s cubic-bezier(.2,.8,.2,1) both}
+  .walk-breakdown{animation:walk-grow .65s cubic-bezier(.2,.8,.2,1) both}
+  .walk-payment-pin{transition:scale .32s ease;transform-origin:center bottom}
+  }
+  .walk-scrub i[data-current=true]{transform:translate(-50%,-50%) scale(1.65);border:1px solid white}
+  @media(prefers-reduced-motion:no-preference){
+    .walk-scrub i{transition:transform .24s,background-color .3s}
+    .walk-controls[data-summary=true]{animation:walk-rise .55s cubic-bezier(.2,.8,.2,1)}
+    .walk-tally span{animation-name:walk-digit}
+    @keyframes walk-digit{from{opacity:0;transform:translateY(85%)}to{opacity:1;transform:none}}
+  }
+  @media(max-width:699px) and (min-height:620px){
+    .walk-replay-header,.walk-controls{background:color-mix(in srgb,var(--walk-bg) 96%,transparent);border:1px solid var(--walk-line);border-radius:22px;box-shadow:0 5px 20px #0001;position:relative;z-index:3}
+    .walk-replay-header{margin:calc(10px + env(safe-area-inset-top)) 10px -84px;padding:10px;gap:8px;height:74px}
+    .walk-replay-header strong{font-size:22px}
+    .walk-controls{margin:-10px 10px max(10px,env(safe-area-inset-bottom));padding:10px 14px;gap:5px}
+    .walk-controls .walk-note{font-size:10px}
+    .walk-replay .maplibregl-ctrl-top-right{top:calc(86px + env(safe-area-inset-top))}
+    .walk-replay .walk-3d-status{top:calc(100px + env(safe-area-inset-top))}
+    .walk-replay .maplibregl-ctrl-bottom-right,.walk-replay .walk-attribution{bottom:13px}
+  }
+  @media(max-width:699px) and (min-height:620px){
+    .walk-controls[data-summary=false]{grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;padding:7px 12px 9px}
+    .walk-controls[data-summary=false]>div:first-child{grid-column:2;grid-row:1}
+    .walk-controls[data-summary=false]>div:first-child span{display:none}
+    .walk-controls[data-summary=false]>div:first-child button{width:44px!important}
+    .walk-controls[data-summary=false]>div:nth-child(3){grid-column:1;grid-row:1;min-width:0}
+    .walk-controls[data-summary=false]>div:nth-child(3)>div{min-width:0}
+    .walk-controls[data-summary=false]>div:nth-child(3) strong{font-size:13px;display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+    .walk-controls[data-summary=false]>p{grid-column:1/-1;grid-row:3;text-align:center;font-size:9px}
+    .walk-transport{grid-column:1/-1;grid-row:2;gap:8px}
+    .walk-controls .walk-round{font-size:13px}
+  }
   @media(min-width:700px){.walk-replay-header{padding:22px 28px}.walk-controls{padding:22px 28px}.walk-replay-header strong{font-size:32px}}
   `}</style>
   );
@@ -471,7 +552,27 @@ export default function ExpenseMap({ date }: { date: string }) {
               </div>
               <div style={{ textAlign: "right" }}>
                 <small>{walk ? "Mapped spending" : "Demo spending"}</small>
-                <strong>{money(frame.total)}</strong>
+                <strong
+                  className="walk-tally"
+                  style={{
+                    overflow: "hidden",
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {money(displayed)
+                    .split("")
+                    .map((digit, i, chars) => (
+                      <span
+                        key={chars.length - i + "-" + digit}
+                        style={{
+                          display: "inline-block",
+                          animationDelay: i * 18 + "ms",
+                        }}
+                      >
+                        {digit}
+                      </span>
+                    ))}
+                </strong>
               </div>
             </header>
             <div
@@ -512,13 +613,16 @@ export default function ExpenseMap({ date }: { date: string }) {
                 <PreviewMap
                   walk={walk}
                   date={date}
-                  progress={progress >= 1 ? 1 : (current?.progress ?? 0)}
+                  progress={current?.progress ?? 0}
+                  shown={cue.count}
+                  expanded={cue.expanded}
+                  finished={cue.done}
                   draw={flatDraw}
                   clock={clock}
                 />
               )}
             </div>
-            <footer className="walk-controls">
+            <footer className="walk-controls" data-summary={cue.done}>
               <div
                 style={{
                   display: "flex",
@@ -558,28 +662,31 @@ export default function ExpenseMap({ date }: { date: string }) {
                     {payments.length === 1 ? "payment" : "payments"} · biggest
                     purchases marked above
                   </strong>
-                  {Array.from(new Set(payments.map((p) => p.category))).map(
-                    (category) => (
-                      <div className="walk-summary-row" key={category}>
-                        <span>
-                          <i
-                            className="walk-category-dot"
-                            style={{
-                              background: colors[category] ?? "#53529c",
-                            }}
-                          />
-                          {category}
-                        </span>
-                        <strong>
-                          {money(
-                            payments
-                              .filter((p) => p.category === category)
-                              .reduce((sum, p) => sum + p.cents, 0),
-                          )}
-                        </strong>
-                      </div>
-                    ),
-                  )}
+                  <div className="walk-breakdown">
+                    {categories.map(([category, amount]) => (
+                      <i
+                        key={category}
+                        style={{
+                          flex: amount,
+                          background: colors[category] ?? "#53529c",
+                        }}
+                      />
+                    ))}
+                  </div>
+                  {categories.map(([category, amount]) => (
+                    <div className="walk-summary-row" key={category}>
+                      <span>
+                        <i
+                          className="walk-category-dot"
+                          style={{
+                            background: colors[category] ?? "#53529c",
+                          }}
+                        />
+                        {category}
+                      </span>
+                      <strong>{money(amount)}</strong>
+                    </div>
+                  ))}
                   <button
                     className="walk-primary"
                     onClick={() => {
@@ -630,23 +737,45 @@ export default function ExpenseMap({ date }: { date: string }) {
                       {playing ? <Pause size={18} /> : <Play size={18} />}
                     </button>
                     <label>
-                      <input
-                        aria-label="Expense replay timeline"
-                        type="range"
-                        min="0"
-                        max="1"
-                        step="0.001"
-                        value={progress}
-                        onPointerDown={() => {
-                          resume.current = playing;
-                          setPlaying(false);
-                        }}
-                        onPointerUp={() => {
-                          setPlaying(resume.current);
-                          resume.current = false;
-                        }}
-                        onChange={(e) => setProgress(Number(e.target.value))}
-                      />
+                      <div className="walk-scrub">
+                        {payments.map((p, i) => (
+                          <i
+                            key={p.id}
+                            data-current={i === cue.index && cue.expanded}
+                            style={{
+                              left:
+                                replayCue(
+                                  (i + 0.5) / payments.length,
+                                  payments,
+                                  !!walk,
+                                ).marker *
+                                  100 +
+                                "%",
+                              background:
+                                i < cue.count
+                                  ? (colors[p.category] ?? "#53529c")
+                                  : t.muted,
+                            }}
+                          />
+                        ))}
+                        <input
+                          aria-label="Expense replay timeline"
+                          type="range"
+                          min="0"
+                          max="1"
+                          step="0.001"
+                          value={progress}
+                          onPointerDown={() => {
+                            resume.current = playing;
+                            setPlaying(false);
+                          }}
+                          onPointerUp={() => {
+                            setPlaying(resume.current);
+                            resume.current = false;
+                          }}
+                          onChange={(e) => setProgress(Number(e.target.value))}
+                        />
+                      </div>
                       <span className="walk-time-labels">
                         <span>{walk?.start ?? "09:15"}</span>
                         <span>{walk?.end ?? "20:40"}</span>

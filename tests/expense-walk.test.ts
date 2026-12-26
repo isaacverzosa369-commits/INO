@@ -2,6 +2,7 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import {
   purchaseWalk,
+  replayCue,
   expenseWalkFrame,
   expenseWalkPayments,
   expenseWalkRoute,
@@ -64,4 +65,22 @@ test("replay uses only saved expense pins in Manila purchase order", () => {
   assert.equal(walk.frame(1).time, "12:15");
   assert.equal(walk.payments.length, 2);
   assert.equal(purchaseWalk(date, []), null);
+});
+
+test("camera settles, reveals a payment, updates the total and leaves the pin behind", () => {
+  const payments = expenseWalkPayments("2026-10-18");
+  const at = (ms: number) =>
+    replayCue(ms / (4500 * payments.length), payments, false);
+  assert.equal(at(500).position, 0);
+  assert.equal(at(1900).count, 0);
+  assert.equal(at(2150).expanded, true);
+  assert.equal(at(2150).paid, false);
+  assert.equal(at(2750).paid, true);
+  assert.equal(at(2750).focus, 1);
+  assert.equal(at(4200).expanded, false);
+  assert.equal(at(4200).position, payments[0].progress);
+  assert.ok(at(4800).position > payments[0].progress);
+  assert.equal(at(31500).count, 7);
+  assert.equal(at(31500).done, true);
+  assert.equal(at(31500).focus, 0);
 });

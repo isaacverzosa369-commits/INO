@@ -408,3 +408,50 @@ export function purchaseWalk(date: string, records: Transaction[]) {
   };
 }
 export type PurchaseWalk = ReturnType<typeof purchaseWalk>;
+
+// One replay beat per purchase. The timeline advances while the trip clock rests.
+export function replayCue(
+  value: number,
+  payments: readonly { progress: number }[],
+  saved: boolean,
+) {
+  const n = payments.length;
+  const scaled = Math.min(1, Math.max(0, value)) * n;
+  const index = Math.min(n - 1, Math.floor(scaled));
+  const duration = saved ? 3400 : 4500;
+  const ms = (scaled - index) * duration;
+  const travel = saved ? 1150 : 2050;
+  const smooth = (x: number) => {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  };
+  const intro = index === 0 ? smooth(ms / 950) : 1;
+  const from = payments[index - 1]?.progress ?? 0;
+  const to = payments[index].progress;
+  const start = index === 0 && !saved ? 850 : 0;
+  const phase = Math.max(0, Math.min(1, (ms - start) / (travel - start)));
+  // Short acceleration ramps keep the middle of each street at walking speed.
+  const ramp = 0.18;
+  const eased =
+    phase < ramp
+      ? (phase * phase) / (2 * ramp)
+      : phase > 1 - ramp
+        ? 1 - (1 - phase) ** 2 / (2 * ramp)
+        : phase - ramp / 2;
+  const position =
+    saved || phase === 1 ? to : from + ((to - from) * eased) / (1 - ramp);
+  const age = ms - travel;
+  const done = value >= 1;
+  const count = index + Number(age >= 0);
+  return {
+    index,
+    position,
+    intro,
+    count,
+    done,
+    expanded: age >= 0 && age < 1800 && !done,
+    paid: age >= 520 || done,
+    focus: smooth((age + 220) / 740) * (1 - smooth((age - 1550) / 720)),
+    marker: (index + travel / duration) / n,
+  };
+}

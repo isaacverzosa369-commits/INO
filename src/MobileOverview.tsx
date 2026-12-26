@@ -3,7 +3,7 @@ import {
   CompanionCard,
   ActionMotion,
 } from "./NotebookMotion";
-import GettingStarted from "./GettingStarted";
+
 import React, { useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import {
@@ -22,9 +22,10 @@ import { JournalRows, Tracker, useApp } from "./shared";
 import { mascotSources } from "./mascots";
 
 export default function MobileOverview() {
+  const { startTutorial } = useApp();
   const { data, t, now, go, open } = useApp();
   const s = styles(t);
-  const [guideOpen, setGuideOpen] = useState(false);
+
   const records = data.attendance.filter((entry) => entry.end);
   const total = records.reduce((sum, entry) => sum + elapsed(entry), 0);
   const credited = total / 3600000;
@@ -62,11 +63,6 @@ export default function MobileOverview() {
   ];
   return (
     <NotebookEntrance>
-      <GettingStarted
-        key={guideOpen ? "open" : "closed"}
-        visible={guideOpen}
-        onClose={() => setGuideOpen(false)}
-      />
       <View>
         <Text style={[m.date, { color: t.muted }]}>
           {new Intl.DateTimeFormat("en-US", {
@@ -107,7 +103,7 @@ export default function MobileOverview() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Set up your notebook"
-          onPress={() => setGuideOpen(true)}
+          onPress={() => startTutorial()}
           style={{
             flexDirection: "row",
             alignItems: "center",

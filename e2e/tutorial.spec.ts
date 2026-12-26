@@ -83,7 +83,17 @@ for (const skip of [true, false])
         await click("Practice clock out");
         await expect(page.getByText(/No time was logged/)).toBeVisible();
         await page.screenshot({ path: "artifacts/ino-tutorial.png" });
-        for (let i = 0; i < 4; i++) await click("Next");
+        for (const heading of [
+          "Capture a lesson",
+          "Map your spending",
+          "Revisit any day",
+          "Share your progress",
+        ]) {
+          const target = page.getByTestId("tutorial-target");
+          await expect(target).toBeInViewport();
+          await target.click({ force: true });
+          await expect(page.getByText(heading, { exact: true })).toBeVisible();
+        }
         await click("Finish tutorial");
       }
       await expect

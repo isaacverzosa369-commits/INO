@@ -1,4 +1,4 @@
-import { FirstRunTutorial } from "./GettingStarted";
+import GettingStarted, { FirstRunTutorial } from "./GettingStarted";
 import { useThemeTransition } from "./useThemeTransition";
 import Svg, { Path } from "react-native-svg";
 import WorkspaceSkeleton from "./WorkspaceSkeleton";
@@ -99,6 +99,9 @@ function usesFloatingNavigation() {
   );
 }
 export default function InoApp() {
+  const [tourPath, setTourPath] = useState<string | null>(null);
+  const [manual, setManual] = useState(false);
+  const tutorialTarget = React.useRef<React.ComponentRef<typeof View>>(null);
   const {
       data,
       ready,
@@ -119,9 +122,10 @@ export default function InoApp() {
     router = useRouter(),
     pathname = usePathname(),
     path =
-      Platform.OS === "web"
+      tourPath ??
+      (Platform.OS === "web"
         ? pathname.replace(/^\/web(?=\/|$)/, "") || "/"
-        : pathname,
+        : pathname),
     t = themes[data.settings.theme],
     s = styles(t);
   const [quickAdd, setQuickAdd] = useState(false);
@@ -418,6 +422,10 @@ export default function InoApp() {
         data,
         t,
         compact,
+        tourPath,
+        setTourPath,
+        tutorialTarget,
+        startTutorial: () => setManual(true),
         setTheme,
         now,
         saving,
@@ -764,6 +772,7 @@ export default function InoApp() {
             </View>
           </View>
           <ScrollView
+            key={tourPath ?? "workspace"}
             contentContainerStyle={{
               padding: compact ? 20 : 32,
               paddingTop: compact ? 8 : 38,
@@ -1136,11 +1145,15 @@ export default function InoApp() {
             </Pressable>
           </View>
         ) : null}
-        {session && (
-          <FirstRunTutorial
-            key={session.user.id}
-            blocked={!!dialog || quickAdd || leaving}
-          />
+        {manual ? (
+          <GettingStarted visible onClose={() => setManual(false)} />
+        ) : (
+          session && (
+            <FirstRunTutorial
+              key={session.user.id}
+              blocked={!!dialog || quickAdd || leaving}
+            />
+          )
         )}
         <Editor
           key={`${dialog}-${journal?.id}-${attendance?.id}`}

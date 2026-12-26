@@ -36,7 +36,31 @@ import {
   themes,
   timeLabel,
 } from "./ui";
+export function TourTarget({
+  children,
+  enabled = true,
+}: {
+  enabled?: boolean;
+  children: React.ReactNode;
+}) {
+  const { tutorialTarget, tourPath } = useApp();
+  if (!enabled || !tourPath) return <>{children}</>;
+  return (
+    <View
+      testID="tutorial-target"
+      style={tourPath === "/attendance" ? { alignSelf: "center" } : undefined}
+      ref={tutorialTarget}
+      collapsable={false}
+    >
+      {children}
+    </View>
+  );
+}
 export type AppContext = {
+  tourPath: string | null;
+  tutorialTarget: React.RefObject<React.ComponentRef<typeof View> | null>;
+  setTourPath: (path: string | null) => void;
+  startTutorial: () => void;
   setTheme: (mode: Data["settings"]["theme"]) => void;
   data: Data;
   t: Theme;
@@ -183,38 +207,42 @@ export function Tracker() {
             : "Your next session starts here"}
         </Text>
       </View>
-      <View style={{ flexDirection: "row", justifyContent: "center", gap: 10 }}>
-        {active ? (
-          <>
+      <TourTarget>
+        <View
+          style={{ flexDirection: "row", justifyContent: "center", gap: 10 }}
+        >
+          {active ? (
+            <>
+              <Button
+                t={themes.dark}
+                kind="outline"
+                icon={paused ? Play : Coffee}
+                onPress={() => timerAction(paused ? "resume" : "break")}
+                disabled={saving}
+              >
+                {paused ? "Resume" : "Start break"}
+              </Button>
+              <Button
+                t={themes.dark}
+                icon={Square}
+                onPress={() => timerAction("out")}
+                disabled={saving}
+              >
+                Clock out
+              </Button>
+            </>
+          ) : (
             <Button
               t={themes.dark}
-              kind="outline"
-              icon={paused ? Play : Coffee}
-              onPress={() => timerAction(paused ? "resume" : "break")}
+              icon={Play}
+              onPress={() => timerAction("in")}
               disabled={saving}
             >
-              {paused ? "Resume" : "Start break"}
+              Clock in
             </Button>
-            <Button
-              t={themes.dark}
-              icon={Square}
-              onPress={() => timerAction("out")}
-              disabled={saving}
-            >
-              Clock out
-            </Button>
-          </>
-        ) : (
-          <Button
-            t={themes.dark}
-            icon={Play}
-            onPress={() => timerAction("in")}
-            disabled={saving}
-          >
-            Clock in
-          </Button>
-        )}
-      </View>
+          )}
+        </View>
+      </TourTarget>
       <Pressable
         accessibilityRole="button"
         onPress={() => open("manual")}

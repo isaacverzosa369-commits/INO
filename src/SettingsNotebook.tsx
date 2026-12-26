@@ -18,7 +18,7 @@ import {
 } from "lucide-react-native";
 import Pressable from "./SoundPressable";
 import CloudAccount from "./CloudAccount";
-import GettingStarted from "./GettingStarted";
+
 import AutomaticAttendanceSettings from "./AutomaticAttendanceSettings";
 import { useApp } from "./shared";
 import { Button, font, styles } from "./ui";
@@ -32,6 +32,7 @@ export default function SettingsNotebook({
 }: {
   restore: () => Promise<void>;
 }) {
+  const { startTutorial } = useApp();
   const {
     data,
     t,
@@ -47,8 +48,7 @@ export default function SettingsNotebook({
   const s = styles(t);
   const [search, setSearch] = useState(""),
     [account, setAccount] = useState(false),
-    [details, setDetails] = useState(false),
-    [guide, setGuide] = useState(false);
+    [details, setDetails] = useState(false);
   const show = (text: string) =>
     text.toLowerCase().includes(search.trim().toLowerCase());
   const section = (label: string) => (
@@ -74,11 +74,6 @@ export default function SettingsNotebook({
   };
   return (
     <View style={{ maxWidth: 780, width: "100%", gap: 25 }}>
-      <GettingStarted
-        key={guide ? "open" : "closed"}
-        visible={guide}
-        onClose={() => setGuide(false)}
-      />
       <View>
         <Text
           style={{
@@ -558,7 +553,7 @@ export default function SettingsNotebook({
           {section("A LITTLE GUIDANCE")}
           <Pressable
             accessibilityRole="button"
-            onPress={() => setGuide(true)}
+            onPress={() => startTutorial()}
             style={[
               panel,
               { flexDirection: "row", gap: 13, alignItems: "center" },

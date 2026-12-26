@@ -1,3 +1,4 @@
+import { TourTarget } from "./shared";
 import React, { useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import {
@@ -99,54 +100,56 @@ export default function NotebookCalendar() {
             { flex: stacked ? undefined : 1.5, padding: compact ? 14 : 24 },
           ]}
         >
-          <View style={[s.between, { paddingBottom: 22 }]}>
-            <View>
-              <Text
-                style={{
-                  fontFamily: font.medium,
-                  fontSize: compact ? 23 : 29,
-                  letterSpacing: -0.7,
-                  color: t.text,
-                }}
-              >
-                {base.toLocaleDateString("en-US", { month: "long" })}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: font.regular,
-                  fontSize: 12,
-                  color: t.muted,
-                  marginTop: 5,
-                }}
-              >
-                {year} / Your internship calendar
-              </Text>
+          <TourTarget>
+            <View style={[s.between, { paddingBottom: 22 }]}>
+              <View>
+                <Text
+                  style={{
+                    fontFamily: font.medium,
+                    fontSize: compact ? 23 : 29,
+                    letterSpacing: -0.7,
+                    color: t.text,
+                  }}
+                >
+                  {base.toLocaleDateString("en-US", { month: "long" })}
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: font.regular,
+                    fontSize: 12,
+                    color: t.muted,
+                    marginTop: 5,
+                  }}
+                >
+                  {year} / Your internship calendar
+                </Text>
+              </View>
+              <View style={[s.row, { gap: 6 }]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Previous month"
+                  onPress={() => setOffset((v) => v - 1)}
+                  style={[
+                    s.iconButton,
+                    { backgroundColor: t.raised, borderRadius: 15 },
+                  ]}
+                >
+                  <ArrowLeft size={18} color={t.text} />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Next month"
+                  onPress={() => setOffset((v) => v + 1)}
+                  style={[
+                    s.iconButton,
+                    { backgroundColor: t.raised, borderRadius: 15 },
+                  ]}
+                >
+                  <ArrowRight size={18} color={t.text} />
+                </Pressable>
+              </View>
             </View>
-            <View style={[s.row, { gap: 6 }]}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Previous month"
-                onPress={() => setOffset((v) => v - 1)}
-                style={[
-                  s.iconButton,
-                  { backgroundColor: t.raised, borderRadius: 15 },
-                ]}
-              >
-                <ArrowLeft size={18} color={t.text} />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Next month"
-                onPress={() => setOffset((v) => v + 1)}
-                style={[
-                  s.iconButton,
-                  { backgroundColor: t.raised, borderRadius: 15 },
-                ]}
-              >
-                <ArrowRight size={18} color={t.text} />
-              </Pressable>
-            </View>
-          </View>
+          </TourTarget>
           <View style={{ flexDirection: "row", marginBottom: 7 }}>
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
               <Text

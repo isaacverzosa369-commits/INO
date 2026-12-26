@@ -1,3 +1,4 @@
+import { TourTarget } from "./shared";
 import React, { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import {
@@ -39,9 +40,11 @@ export default function JournalNotebook() {
             A quiet place for the work, the lessons, and what comes next.
           </Text>
         </View>
-        <Button t={t} icon={Plus} onPress={() => open("journal")}>
-          {hasDraft ? "Continue writing" : "Write an entry"}
-        </Button>
+        <TourTarget>
+          <Button t={t} icon={Plus} onPress={() => open("journal")}>
+            {hasDraft ? "Continue writing" : "Write an entry"}
+          </Button>
+        </TourTarget>
       </View>
       {(hasDraft || !data.journals.length) && (
         <Pressable

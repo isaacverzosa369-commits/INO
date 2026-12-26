@@ -1,3 +1,4 @@
+import { TourTarget } from "./shared";
 import NotebookCalendar from "./NotebookCalendar";
 import SettingsNotebook from "./SettingsNotebook";
 import Pressable from "./SoundPressable";
@@ -71,18 +72,20 @@ export function ReportsScreen() {
             >
               {report.desc}
             </Text>
-            <Button
-              t={t}
-              kind="outline"
-              icon={Download}
-              onPress={() =>
-                exportReport(report.key as any, data).catch((e) =>
-                  notify(String(e)),
-                )
-              }
-            >
-              Preview & export PDF
-            </Button>
+            <TourTarget enabled={report.key === "attendance"}>
+              <Button
+                t={t}
+                kind="outline"
+                icon={Download}
+                onPress={() =>
+                  exportReport(report.key as any, data).catch((e) =>
+                    notify(String(e)),
+                  )
+                }
+              >
+                Preview & export PDF
+              </Button>
+            </TourTarget>
           </View>
         ))}
       </View>

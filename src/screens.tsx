@@ -1,3 +1,4 @@
+import { TourTarget } from "./shared";
 import JournalNotebook from "./JournalNotebook";
 import DesktopNotebook from "./DesktopNotebook";
 import InternshipProgress from "./InternshipProgress";
@@ -156,9 +157,11 @@ export function ExpensesScreen() {
         title="A little more peace of mind."
         subtitle="Your allowance, expenses, and the space in between."
         action={
-          <Button t={t} icon={Plus} onPress={() => open("transaction")}>
-            Add transaction
-          </Button>
+          <TourTarget>
+            <Button t={t} icon={Plus} onPress={() => open("transaction")}>
+              Add transaction
+            </Button>
+          </TourTarget>
         }
       />
       <ExpenseMap date={dayKey(now, data.settings.timezone)} />

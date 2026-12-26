@@ -22,10 +22,13 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
   await expect(
     page.getByText("A place for every day.", { exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
+  await expect(page).toHaveURL(/\/web\/profile$/);
+  await page.getByRole("button", { name: "Edit profile", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Full name" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
   for (const name of ["Expenses", "Reports", "Settings"]) {
-    await page
-      .getByRole("button", { name: "More workspace tools", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Profile", exact: true }).click();
     await page.getByRole("button", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp("/web/" + name.toLowerCase()));
   }
@@ -37,9 +40,7 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
     page.getByText("Add a transaction", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await page
-    .getByRole("button", { name: "More workspace tools", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
   await page.getByRole("button", { name: "Journal", exact: true }).click();
   await page
     .getByRole("button", { name: "Write an entry", exact: true })

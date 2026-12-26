@@ -21,9 +21,7 @@ test("local calendar marks Philippine holidays and explains signed-in scheduling
   ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   // Wait for the workspace to replace the desktop sidebar after resize.
-  await expect(
-    page.getByRole("button", { name: "More workspace tools" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Profile" })).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

@@ -94,9 +94,7 @@ for (const skip of [true, false])
       const read = page.waitForResponse("**/rest/v1/rpc/read_workspace");
       await page.reload();
       await read;
-      await expect(
-        button(skip ? "Settings" : "More workspace tools"),
-      ).toBeVisible();
+      await expect(button(skip ? "Settings" : "Profile")).toBeVisible();
       await expect(button("Skip tutorial")).toHaveCount(0);
       if (skip) {
         await click("Settings");

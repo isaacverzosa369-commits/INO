@@ -37,7 +37,8 @@ import {
   FileText,
   House,
   LogOut,
-  Menu,
+  UserRound,
+  Pencil,
   Moon,
   NotebookPen,
   PanelLeftClose,
@@ -130,13 +131,10 @@ export default function InoApp() {
   const dockWidth = Math.min(width, 480) - 2 * dockInset;
   const mid = dockWidth / 2;
   const dockShape = `M33 0.5 H${mid - 55} C${mid - 30} 0.5 ${mid - 39} 35 ${mid} 35 S${mid + 30} 0.5 ${mid + 55} 0.5 H${dockWidth - 33} a32.5 32.5 0 0 1 0 65 H33 a32.5 32.5 0 0 1 0 -65 Z`;
-  const moreActive = [
-    "/more",
-    "/journal",
-    "/expenses",
-    "/reports",
-    "/settings",
-  ].includes(path);
+  const profileActive = path === "/profile" || path === "/more";
+  const profileName =
+    data.settings.name.trim() || session?.user.user_metadata?.full_name;
+  const displayName = typeof profileName === "string" ? profileName.trim() : "";
   const [showWelcome, setShowWelcome] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -672,7 +670,7 @@ export default function InoApp() {
               {!compact && (
                 <Text style={[s.body, { fontSize: 11 }]}>
                   {navigation.find((n) => n.path === path)?.label ||
-                    (path === "/settings" ? "Settings" : "More")}
+                    (path === "/settings" ? "Settings" : "Profile")}
                 </Text>
               )}
             </View>
@@ -783,26 +781,104 @@ export default function InoApp() {
             {path === "/calendar" && <CalendarScreen />}
             {path === "/reports" && <ReportsScreen />}
             {path === "/settings" && <SettingsScreen />}
-            {path === "/more" && (
-              <>
+            {profileActive && (
+              <View
+                style={{ width: "100%", maxWidth: 720, alignSelf: "center" }}
+              >
                 <PageTitle
-                  title="The rest of your workspace."
-                  subtitle="Journal, expenses, reports, and your notebook preferences."
+                  title="Profile"
+                  subtitle="Your account and internship details."
                 />
-                {navigation
-                  .filter((n) =>
-                    ["/journal", "/expenses", "/reports"].includes(n.path),
-                  )
-                  .map((n) => nav(n))}
-                <Button
-                  t={t}
-                  kind="outline"
-                  icon={Settings2}
-                  onPress={() => go("/settings")}
+                <View style={[s.panel, { gap: 18, padding: 20 }]}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 14,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 56,
+                        height: 56,
+                        borderRadius: 28,
+                        backgroundColor: t.tint,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {displayName ? (
+                        <Text style={[s.body, { fontSize: 19 }]}>
+                          {displayName
+                            .split(/\s+/)
+                            .slice(0, 2)
+                            .map((part) => part[0])
+                            .join("")
+                            .toUpperCase()}
+                        </Text>
+                      ) : (
+                        <UserRound size={26} color={t.text} />
+                      )}
+                    </View>
+                    <View style={{ flex: 1, gap: 5 }}>
+                      <Text style={[s.body, { fontSize: 20 }]}>
+                        {displayName || "Your profile"}
+                      </Text>
+                      <Text style={s.small}>
+                        {session?.user.email || "Local workspace"}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={{ gap: 8 }}>
+                    {!!data.settings.school && (
+                      <Text style={s.body}>{data.settings.school}</Text>
+                    )}
+                    <Text style={s.small}>
+                      {[data.settings.position, data.settings.company]
+                        .filter(Boolean)
+                        .join(" at ") ||
+                        "Add your internship details to personalize your profile."}
+                    </Text>
+                    <Text style={s.small}>
+                      Training goal - {data.settings.requiredHours} hours
+                    </Text>
+                  </View>
+                  <Button t={t} icon={Pencil} onPress={() => open("setup")}>
+                    Edit profile
+                  </Button>
+                </View>
+                <Text
+                  style={[
+                    s.small,
+                    { marginTop: 26, marginBottom: 10, letterSpacing: 1.2 },
+                  ]}
                 >
-                  Settings
-                </Button>
-              </>
+                  MY WORKSPACE
+                </Text>
+                <View style={[s.panel, { padding: 6 }]}>
+                  {[
+                    ...navigation.filter((n) =>
+                      ["/journal", "/expenses", "/reports"].includes(n.path),
+                    ),
+                    { path: "/settings", label: "Settings", icon: Settings2 },
+                  ].map(({ path: destination, label, icon: Icon }) => (
+                    <Pressable
+                      key={destination}
+                      accessibilityRole="button"
+                      accessibilityLabel={label}
+                      onPress={() => go(destination)}
+                      style={({ pressed }) => [
+                        s.navItem,
+                        { backgroundColor: pressed ? t.tint : "transparent" },
+                      ]}
+                    >
+                      <Icon size={19} color={t.text} />
+                      <Text style={[s.body, { flex: 1 }]}>{label}</Text>
+                      <ChevronRight size={16} color={t.muted} />
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
             )}
             <View
               style={[
@@ -902,24 +978,24 @@ export default function InoApp() {
                   {nav(navigation[4], true)}
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="More workspace tools"
-                    accessibilityState={{ selected: moreActive }}
-                    onPress={() => go("/more")}
+                    accessibilityLabel="Profile"
+                    accessibilityState={{ selected: profileActive }}
+                    onPress={() => go("/profile")}
                     style={mobileTabStyle}
                   >
-                    <Menu
-                      color={moreActive ? t.text : t.muted}
+                    <UserRound
+                      color={profileActive ? t.text : t.muted}
                       size={22}
-                      strokeWidth={moreActive ? 2.3 : 1.5}
+                      strokeWidth={profileActive ? 2.3 : 1.5}
                     />
                     <Text
                       style={{
                         fontFamily: font.regular,
                         fontSize: 11,
-                        color: moreActive ? t.text : t.muted,
+                        color: profileActive ? t.text : t.muted,
                       }}
                     >
-                      More
+                      Profile
                     </Text>
                   </Pressable>
                 </View>

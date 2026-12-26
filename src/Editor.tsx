@@ -1,3 +1,4 @@
+import { PurchaseLocation, manilaTime, parsePin } from "./PurchaseLocation";
 import DateTimeField from "./DateTimeField";
 import JournalWriting from "./JournalWriting";
 import Pressable from "./SoundPressable";
@@ -58,6 +59,9 @@ export default function Editor({
   onSave: (fn: (d: Data) => Data) => Promise<boolean>;
   onDelete?: () => void;
 }) {
+  const [locating, setLocating] = useState(false);
+  const [coords, setCoords] = useState(""),
+    [purchaseTime, setPurchaseTime] = useState(manilaTime);
   const draft = data.drafts[journal?.id || "new"];
   const done = useRef(false);
   const [date, setDate] = useState(
@@ -163,6 +167,8 @@ export default function Editor({
       }
       if (mode === "transaction") {
         const value = centavos(amount);
+        const pin =
+          kind === "expense" ? parsePin(coords, purchaseTime) : undefined;
         await onSave((d) => ({
           ...d,
           transactions: [
@@ -170,6 +176,7 @@ export default function Editor({
               id: id(),
               date,
               amount: value,
+              ...(pin ? { pin } : {}),
               kind,
               category: kind === "income" ? "Allowance & income" : category,
               note: title.trim(),
@@ -366,6 +373,14 @@ export default function Editor({
                         </Button>
                       ))}
                     </View>
+                    <PurchaseLocation
+                      setLocating={setLocating}
+                      t={t}
+                      value={coords}
+                      setValue={setCoords}
+                      time={purchaseTime}
+                      setTime={setPurchaseTime}
+                    />
                   </>
                 )}
               </>
@@ -482,7 +497,12 @@ export default function Editor({
             <Button t={t} kind="outline" onPress={close}>
               Cancel
             </Button>
-            <Button t={t} icon={Check} disabled={saving} onPress={submit}>
+            <Button
+              t={t}
+              icon={Check}
+              disabled={saving || locating}
+              onPress={submit}
+            >
               {saving ? "Saving…" : "Save"}
             </Button>
           </View>

@@ -63,3 +63,7 @@ credentials.json
 *.apk
 *.aab
 *.ipa
+
+.vercel
+.env*
+public/maplibre-worker.js

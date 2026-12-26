@@ -33,8 +33,8 @@ export const themes = {
 export type Theme = typeof themes.dark;
 export const font = {
   regular: "DMSans_400Regular",
-  medium: "DMSans_500Medium",
-  bold: "DMSans_600SemiBold",
+  medium: "DMSans_400Regular",
+  bold: "DMSans_400Regular",
 };
 export const money = (n: number, currency = "PHP") =>
   new Intl.NumberFormat("en-PH", { style: "currency", currency }).format(

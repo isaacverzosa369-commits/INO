@@ -13,7 +13,20 @@ export type Journal = {
   body: string;
   updatedAt: number;
 };
+export type PurchasePin = { lat: number; lon: number; time: string };
+export function validPin(p: PurchasePin) {
+  return (
+    !!p &&
+    Number.isFinite(p.lat) &&
+    Math.abs(p.lat) <= 85 &&
+    Number.isFinite(p.lon) &&
+    Math.abs(p.lon) <= 180 &&
+    typeof p.time === "string" &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time)
+  );
+}
 export type Transaction = {
+  pin?: PurchasePin;
   id: string;
   date: string;
   amount: number;
@@ -297,6 +310,7 @@ export function validateData(input: unknown): Data {
   if (
     d.transactions.some(
       (x) =>
+        (x.pin !== undefined && (x.kind !== "expense" || !validPin(x.pin))) ||
         !strings(x, ["date", "category", "note"]) ||
         !date(x.date) ||
         !["expense", "income"].includes(x.kind) ||

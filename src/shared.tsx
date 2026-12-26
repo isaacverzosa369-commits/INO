@@ -1,5 +1,6 @@
+import { PurchaseLocation, manilaTime, parsePin } from "./PurchaseLocation";
 import Pressable from "./SoundPressable";
-import React, { createContext, useContext } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { Text, View } from "react-native";
 import {
   Pencil,
@@ -36,6 +37,7 @@ import {
   timeLabel,
 } from "./ui";
 export type AppContext = {
+  setTheme: (mode: Data["settings"]["theme"]) => void;
   data: Data;
   t: Theme;
   compact: boolean;
@@ -272,7 +274,11 @@ export function AttendanceList({
                 weekday: "short",
                 timeZone: data.settings.timezone,
               })}
-              {a.note ? " · Manual" : ""}
+              {a.id.startsWith("auto-")
+                ? " · Scheduled"
+                : a.note
+                  ? " · Manual"
+                  : ""}
             </Text>
           </View>
           {!short && (
@@ -384,61 +390,134 @@ export function JournalRows({ entries }: { entries: Journal[] }) {
     />
   );
 }
+function EditPin({ item }: { item: Transaction }) {
+  const [locating, setLocating] = useState(false);
+  const { t, run, saving } = useApp();
+  const [open, setOpen] = useState(false),
+    [coords, setCoords] = useState(""),
+    [time, setTime] = useState(""),
+    [error, setError] = useState("");
+  if (!open)
+    return (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          setCoords(item.pin ? item.pin.lat + ", " + item.pin.lon : "");
+          setTime(item.pin?.time ?? manilaTime());
+          setError("");
+          setOpen(true);
+        }}
+      >
+        <Text
+          style={[
+            styles(t).small,
+            { textDecorationLine: "underline", paddingVertical: 6 },
+          ]}
+        >
+          {item.pin ? item.pin.time + " - Edit location" : "Add location"}
+        </Text>
+      </Pressable>
+    );
+  return (
+    <View>
+      <PurchaseLocation
+        setLocating={setLocating}
+        t={t}
+        value={coords}
+        setValue={setCoords}
+        time={time}
+        setTime={setTime}
+      />
+      {!!error && <Text style={styles(t).small}>{error}</Text>}
+      <Button
+        t={t}
+        disabled={saving || locating}
+        onPress={async () => {
+          try {
+            const pin = parsePin(coords, time);
+            if (
+              await run(
+                (d) => ({
+                  ...d,
+                  transactions: d.transactions.map((x) =>
+                    x.id === item.id ? { ...x, pin } : x,
+                  ),
+                }),
+                "Location updated.",
+              )
+            )
+              setOpen(false);
+          } catch (e) {
+            setError(String(e));
+          }
+        }}
+      >
+        Save location
+      </Button>
+      <Button t={t} kind="quiet" onPress={() => setOpen(false)}>
+        Cancel
+      </Button>
+    </View>
+  );
+}
 export function TransactionRows({ records }: { records: Transaction[] }) {
   const { data, t, remove, run } = useApp(),
     s = styles(t);
   return records.length ? (
     <>
       {records.map((x) => (
-        <View key={x.id} style={s.listRow}>
-          <View
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 30,
-              backgroundColor: t.raised,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <ArrowUpRight
-              size={17}
-              color={t.muted}
+        <View key={x.id}>
+          <View style={s.listRow}>
+            <View
               style={{
-                transform: [
-                  { rotate: x.kind === "income" ? "180deg" : "0deg" },
-                ],
+                width: 34,
+                height: 34,
+                borderRadius: 30,
+                backgroundColor: t.raised,
+                alignItems: "center",
+                justifyContent: "center",
               }}
-            />
-          </View>
-          <View style={{ flex: 1, gap: 5 }}>
-            <Text style={s.body}>{x.note || x.category}</Text>
-            <Text style={s.small}>
-              {x.category} · {dateLabel(x.date)}
+            >
+              <ArrowUpRight
+                size={17}
+                color={t.muted}
+                style={{
+                  transform: [
+                    { rotate: x.kind === "income" ? "180deg" : "0deg" },
+                  ],
+                }}
+              />
+            </View>
+            <View style={{ flex: 1, gap: 5 }}>
+              <Text style={s.body}>{x.note || x.category}</Text>
+              <Text style={s.small}>
+                {x.category} · {dateLabel(x.date)}
+              </Text>
+            </View>
+            <Text style={[s.body, { fontVariant: ["tabular-nums"] }]}>
+              {x.kind === "income" ? "+" : "−"}
+              {money(x.amount, data.settings.currency)}
             </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Delete ${x.note || x.category}`}
+              onPress={() =>
+                remove("this transaction", () =>
+                  run(
+                    (d) => ({
+                      ...d,
+                      transactions: d.transactions.filter((a) => a.id !== x.id),
+                    }),
+                    "Transaction deleted.",
+                  ),
+                )
+              }
+              style={s.iconButton}
+            >
+              <Trash2 size={14} color={t.muted} />
+            </Pressable>
           </View>
-          <Text style={[s.body, { fontVariant: ["tabular-nums"] }]}>
-            {x.kind === "income" ? "+" : "−"}
-            {money(x.amount, data.settings.currency)}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Delete ${x.note || x.category}`}
-            onPress={() =>
-              remove("this transaction", () =>
-                run(
-                  (d) => ({
-                    ...d,
-                    transactions: d.transactions.filter((a) => a.id !== x.id),
-                  }),
-                  "Transaction deleted.",
-                ),
-              )
-            }
-            style={s.iconButton}
-          >
-            <Trash2 size={14} color={t.muted} />
-          </Pressable>
+          {x.kind === "expense" && <EditPin item={x} />}
         </View>
       ))}
     </>

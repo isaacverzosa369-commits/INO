@@ -1,12 +1,19 @@
+import { useThemeTransition } from "./useThemeTransition";
+import Svg, { Path } from "react-native-svg";
 import WorkspaceSkeleton from "./WorkspaceSkeleton";
 import Pressable from "./SoundPressable";
-import { AppState } from "react-native";
+import { AppState, Modal } from "react-native";
 import * as Linking from "expo-linking";
 import { supabase, cloudConfigured } from "./cloud";
 import AuthWelcome from "./AuthWelcome";
 import { migrateLocalSession } from "./legacyMigration";
 import { completeNativeAuthCallback } from "./googleAuth";
 import React, { useEffect, useState } from "react";
+import Animated, {
+  Easing,
+  LinearTransition,
+  ReduceMotion,
+} from "react-native-reanimated";
 import {
   ActivityIndicator,
   Alert,
@@ -32,6 +39,9 @@ import {
   Menu,
   Moon,
   NotebookPen,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
   Settings2,
   Sun,
   Wallet,
@@ -70,6 +80,22 @@ const navigation = [
   },
   { path: "/reports", label: "Reports", mobile: "Reports", icon: FileText },
 ];
+const sidebarTransition = LinearTransition.duration(240)
+  .easing(Easing.bezier(0.23, 1, 0.32, 1))
+  .reduceMotion(ReduceMotion.System);
+function usesFloatingNavigation() {
+  if (Platform.OS !== "web") return true;
+  if (typeof window === "undefined") return false;
+  const { userAgent, maxTouchPoints } = window.navigator;
+  // iPadOS can identify itself as macOS when requesting a desktop site.
+  return (
+    /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent) ||
+    (/Macintosh/i.test(userAgent) && maxTouchPoints > 1) ||
+    (maxTouchPoints > 0 &&
+      window.matchMedia("(pointer: coarse)").matches &&
+      !/Windows NT/.test(userAgent))
+  );
+}
 export default function InoApp() {
   const {
       data,
@@ -84,7 +110,8 @@ export default function InoApp() {
       synchronize,
     } = useStore(),
     { width } = useWindowDimensions(),
-    desktop = width >= 1050,
+    floating = usesFloatingNavigation(),
+    desktop = !floating && width >= 1050,
     compact = width < 700,
     insets = useSafeAreaInsets(),
     router = useRouter(),
@@ -95,7 +122,22 @@ export default function InoApp() {
         : pathname,
     t = themes[data.settings.theme],
     s = styles(t);
+  const [quickAdd, setQuickAdd] = useState(false);
+  const { transition, overlay } = useThemeTransition();
+  const dockBottom = Math.max(18, insets.bottom + 6);
+  const dockInset = width < 360 ? 10 : 18;
+  const dockWidth = Math.min(width, 480) - 2 * dockInset;
+  const mid = dockWidth / 2;
+  const dockShape = `M33 0.5 H${mid - 55} C${mid - 30} 0.5 ${mid - 39} 35 ${mid} 35 S${mid + 30} 0.5 ${mid + 55} 0.5 H${dockWidth - 33} a32.5 32.5 0 0 1 0 65 H33 a32.5 32.5 0 0 1 0 -65 Z`;
+  const moreActive = [
+    "/more",
+    "/journal",
+    "/expenses",
+    "/reports",
+    "/settings",
+  ].includes(path);
   const [showWelcome, setShowWelcome] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [now, setNow] = useState(Date.now()),
     [dialog, setDialog] = useState<Dialog>(null),
@@ -257,6 +299,25 @@ export default function InoApp() {
       100,
       (total / 3600000 / data.settings.requiredHours) * 100,
     );
+  const setTheme = (theme: Data["settings"]["theme"]) => {
+    if (theme === data.settings.theme) return;
+    void transition(() =>
+      run((d) => ({ ...d, settings: { ...d.settings, theme } })),
+    );
+  };
+  const mobileTabStyle = ({
+    hovered,
+    pressed,
+  }: {
+    hovered?: boolean;
+    pressed: boolean;
+  }) => [
+    s.mobileNavItem,
+    {
+      opacity: pressed ? 0.7 : 1,
+      transform: [{ translateY: floating && hovered && !pressed ? -3 : 0 }],
+    },
+  ];
   const nav = (n: (typeof navigation)[number], mobile = false) => {
     const selected = path === n.path;
     return (
@@ -264,20 +325,17 @@ export default function InoApp() {
         key={n.path}
         accessibilityRole="button"
         accessibilityLabel={n.label}
+        {...(Platform.OS === "web" ? { title: n.label } : {})}
         accessibilityState={{ selected }}
         onPress={() => go(n.path)}
         style={({ hovered, pressed }: any) =>
           mobile
-            ? [
-                s.mobileNavItem,
-                {
-                  backgroundColor: selected ? t.tint : "transparent",
-                  opacity: pressed ? 0.65 : 1,
-                },
-              ]
+            ? mobileTabStyle({ hovered, pressed })
             : [
                 s.navItem,
                 {
+                  justifyContent: sidebarCollapsed ? "center" : undefined,
+                  paddingHorizontal: sidebarCollapsed ? 0 : 14,
                   backgroundColor: selected
                     ? t.text
                     : hovered
@@ -288,20 +346,22 @@ export default function InoApp() {
         }
       >
         <n.icon
-          color={selected ? (mobile ? t.accent : t.inverse) : t.muted}
-          size={mobile ? 20 : 18}
-          strokeWidth={selected ? 1.8 : 1.5}
+          color={selected ? (mobile ? t.text : t.inverse) : t.muted}
+          size={mobile ? 22 : 18}
+          strokeWidth={selected ? (mobile ? 2.3 : 1.8) : 1.5}
         />
-        <Text
-          style={{
-            color: selected ? (mobile ? t.accent : t.inverse) : t.muted,
-            fontSize: mobile ? 11 : 14,
-            fontFamily: selected ? font.medium : font.regular,
-          }}
-        >
-          {mobile ? n.mobile : n.label}
-        </Text>
-        {!mobile && selected && (
+        {(mobile || !sidebarCollapsed) && (
+          <Text
+            style={{
+              color: selected ? (mobile ? t.text : t.inverse) : t.muted,
+              fontSize: mobile ? 11 : 14,
+              fontFamily: selected ? font.medium : font.regular,
+            }}
+          >
+            {mobile ? n.mobile : n.label}
+          </Text>
+        )}
+        {!mobile && !sidebarCollapsed && selected && (
           <View
             style={{
               marginLeft: "auto",
@@ -359,6 +419,7 @@ export default function InoApp() {
         data,
         t,
         compact,
+        setTheme,
         now,
         saving,
         leaving,
@@ -384,85 +445,152 @@ export default function InoApp() {
       <View style={[s.root, { paddingTop: insets.top }]}>
         <StatusBar style={data.settings.theme === "dark" ? "light" : "dark"} />
         {desktop && (
-          <View
+          <Animated.View
+            layout={sidebarTransition}
+            testID="workspace-sidebar"
             style={{
-              width: 222,
-              margin: 14,
-              marginRight: 0,
-              borderRadius: 27,
+              width: sidebarCollapsed ? 76 : 222,
+              borderRightWidth: 1,
               backgroundColor: t.surface,
-              borderWidth: 1,
               borderColor: t.border,
-              padding: 17,
+              padding: sidebarCollapsed ? 10 : 17,
               paddingTop: 27,
             }}
           >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="INO home"
-              onPress={() => go("/")}
-              style={[s.row, { paddingHorizontal: 10, marginBottom: 38 }]}
+            <View
+              style={{
+                flexDirection: sidebarCollapsed ? "column" : "row",
+                alignItems: "center",
+                marginBottom: 24,
+                gap: 8,
+              }}
             >
-              <Logo color={t.text} size={33} />
-              <Text
-                style={{
-                  fontFamily: font.medium,
-                  fontSize: 25,
-                  letterSpacing: -0.9,
-                  color: t.text,
-                }}
-              >
-                INO
-              </Text>
-            </Pressable>
-            <Text style={[s.eyebrow, { paddingLeft: 15, marginBottom: 16 }]}>
-              WORKSPACE
-            </Text>
-            <View style={{ gap: 6 }}>{navigation.map((n) => nav(n))}</View>
-            <View style={{ marginTop: "auto" }}>
-              <View
-                style={{
-                  borderWidth: 1,
-                  borderColor: t.border,
-                  padding: 14,
-                  borderRadius: 12,
-                  marginBottom: 20,
-                }}
-              >
-                <View style={s.between}>
-                  <Text style={[s.small, { fontSize: 10 }]}>
-                    A step closer, every day
-                  </Text>
-                  <ArrowUpRight size={12} color={t.muted} />
-                </View>
-                <View style={[s.track, { marginVertical: 12 }]}>
-                  <View
-                    style={{
-                      width: `${percent}%`,
-                      height: 3,
-                      backgroundColor: t.text,
-                    }}
-                  />
-                </View>
-                <Text style={s.small}>
-                  {Math.floor(percent)}% of your internship
-                </Text>
-              </View>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => go("/settings")}
-                style={s.navItem}
+                accessibilityLabel="INO home"
+                onPress={() => go("/")}
+                style={[
+                  s.row,
+                  {
+                    paddingHorizontal: sidebarCollapsed ? 0 : 10,
+                    flex: sidebarCollapsed ? undefined : 1,
+                  },
+                ]}
               >
-                <Settings2 size={18} color={t.muted} />
-                <Text style={s.small}>Settings</Text>
+                <Logo color={t.text} size={33} />
+                {!sidebarCollapsed && (
+                  <Text
+                    style={{
+                      fontFamily: font.medium,
+                      fontSize: 25,
+                      letterSpacing: -0.9,
+                      color: t.text,
+                    }}
+                  >
+                    INO
+                  </Text>
+                )}
               </Pressable>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={
+                  sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
+                }
+                accessibilityState={{ expanded: !sidebarCollapsed }}
+                aria-expanded={!sidebarCollapsed}
+                {...(Platform.OS === "web"
+                  ? {
+                      title: sidebarCollapsed
+                        ? "Expand sidebar"
+                        : "Collapse sidebar",
+                    }
+                  : {})}
+                onPress={() => setSidebarCollapsed((collapsed) => !collapsed)}
+                hitSlop={6}
+                style={({ hovered, pressed }: any) => ({
+                  width: 36,
+                  height: 36,
+                  borderRadius: 10,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: hovered ? t.raised : "transparent",
+                  opacity: pressed ? 0.65 : 1,
+                  transform: [{ scale: pressed ? 0.94 : 1 }],
+                })}
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen size={18} color={t.muted} />
+                ) : (
+                  <PanelLeftClose size={18} color={t.muted} />
+                )}
+              </Pressable>
+            </View>
+            {!sidebarCollapsed && (
+              <Text style={[s.eyebrow, { paddingLeft: 15, marginBottom: 16 }]}>
+                WORKSPACE
+              </Text>
+            )}
+            <View style={{ gap: 6 }}>{navigation.map((n) => nav(n))}</View>
+            <View style={{ marginTop: "auto" }}>
+              {!sidebarCollapsed && (
+                <View
+                  style={{
+                    borderWidth: 1,
+                    borderColor: t.border,
+                    padding: 14,
+                    borderRadius: 12,
+                    marginBottom: 20,
+                  }}
+                >
+                  <View style={s.between}>
+                    <Text style={[s.small, { fontSize: 10 }]}>
+                      A step closer, every day
+                    </Text>
+                    <ArrowUpRight size={12} color={t.muted} />
+                  </View>
+                  <View style={[s.track, { marginVertical: 12 }]}>
+                    <View
+                      style={{
+                        width: `${percent}%`,
+                        height: 3,
+                        backgroundColor: t.text,
+                      }}
+                    />
+                  </View>
+                  <Text style={s.small}>
+                    {Math.floor(percent)}% of your internship
+                  </Text>
+                </View>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Settings"
+                {...(Platform.OS === "web" ? { title: "Settings" } : {})}
+                onPress={() => go("/settings")}
+                style={[
+                  s.navItem,
+                  sidebarCollapsed && {
+                    justifyContent: "center",
+                    paddingHorizontal: 0,
+                  },
+                ]}
+              >
+                <Settings2 size={18} color={t.muted} />
+                {!sidebarCollapsed && <Text style={s.small}>Settings</Text>}
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Workspace profile"
+                {...(Platform.OS === "web"
+                  ? { title: "Workspace profile" }
+                  : {})}
                 onPress={() => open("setup")}
                 style={[
                   s.row,
                   {
-                    padding: 12,
+                    padding: sidebarCollapsed ? 0 : 12,
+                    paddingVertical: 12,
+                    justifyContent: sidebarCollapsed ? "center" : undefined,
                     marginTop: 15,
                     borderTopWidth: 1,
                     borderColor: t.border,
@@ -492,20 +620,25 @@ export default function InoApp() {
                       : "IN"}
                   </Text>
                 </View>
-                <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={[s.body, { fontSize: 11 }]}>
-                    {data.settings.name || "Your workspace"}
-                  </Text>
-                  <Text style={[s.small, { fontSize: 10 }]}>
-                    {data.settings.position || "Student intern"}
-                  </Text>
-                </View>
-                <ChevronDown size={12} color={t.muted} />
+                {!sidebarCollapsed && (
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={[s.body, { fontSize: 11 }]}>
+                      {data.settings.name || "Your workspace"}
+                    </Text>
+                    <Text style={[s.small, { fontSize: 10 }]}>
+                      {data.settings.position || "Student intern"}
+                    </Text>
+                  </View>
+                )}
+                {!sidebarCollapsed && <ChevronDown size={12} color={t.muted} />}
               </Pressable>
             </View>
-          </View>
+          </Animated.View>
         )}
-        <View style={{ flex: 1 }}>
+        <Animated.View
+          layout={desktop ? sidebarTransition : undefined}
+          style={{ flex: 1 }}
+        >
           <View
             style={{
               minHeight: compact ? 68 : 72,
@@ -611,13 +744,7 @@ export default function InoApp() {
                 accessibilityRole="button"
                 accessibilityLabel="Toggle theme"
                 onPress={() =>
-                  run((d) => ({
-                    ...d,
-                    settings: {
-                      ...d.settings,
-                      theme: d.settings.theme === "dark" ? "light" : "dark",
-                    },
-                  }))
+                  setTheme(data.settings.theme === "dark" ? "light" : "dark")
                 }
                 style={[
                   s.iconButton,
@@ -641,7 +768,7 @@ export default function InoApp() {
             contentContainerStyle={{
               padding: compact ? 20 : 32,
               paddingTop: compact ? 8 : 38,
-              paddingBottom: 45,
+              paddingBottom: floating ? dockBottom + 112 : 45,
               maxWidth: 1380,
               width: "100%",
               alignSelf: "center",
@@ -659,10 +786,12 @@ export default function InoApp() {
               <>
                 <PageTitle
                   title="The rest of your workspace."
-                  subtitle="Expenses, reports, and your notebook preferences."
+                  subtitle="Journal, expenses, reports, and your notebook preferences."
                 />
                 {navigation
-                  .filter((n) => ["/expenses", "/reports"].includes(n.path))
+                  .filter((n) =>
+                    ["/journal", "/expenses", "/reports"].includes(n.path),
+                  )
                   .map((n) => nav(n))}
                 <Button
                   t={t}
@@ -699,63 +828,212 @@ export default function InoApp() {
             </View>
           </ScrollView>
           {!desktop && (
-            <View
-              style={{
-                flexDirection: "row",
-                borderTopWidth: 1,
-                borderColor: t.border,
-                backgroundColor: t.surface,
-                marginHorizontal: 0,
-                marginBottom: 0,
-                paddingHorizontal: 10,
-                borderWidth: 0,
-                borderRadius: 0,
-                paddingTop: 8,
-                paddingBottom: Math.max(insets.bottom, 8),
-              }}
-            >
-              {navigation
-                .filter((n) =>
-                  ["/", "/attendance", "/journal", "/calendar"].includes(
-                    n.path,
-                  ),
-                )
-                .map((n) => nav(n, true))}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="More workspace tools"
-                accessibilityState={{
-                  selected: [
-                    "/more",
-                    "/expenses",
-                    "/reports",
-                    "/settings",
-                  ].includes(path),
-                }}
-                onPress={() => go("/more")}
-                style={s.mobileNavItem}
+            <>
+              <View
+                testID={floating ? "floating-navigation" : "fixed-navigation"}
+                pointerEvents="box-none"
+                style={
+                  floating
+                    ? {
+                        position: "absolute",
+                        bottom: dockBottom,
+                        alignSelf: "center",
+                        width: "100%",
+                        maxWidth: 480,
+                        paddingHorizontal: dockInset,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        paddingTop: 28,
+                      }
+                    : {
+                        flexDirection: "row",
+                        backgroundColor: t.surface,
+                        borderTopWidth: 1,
+                        borderColor: t.border,
+                      }
+                }
               >
-                <Menu
-                  color={
-                    ["/more", "/expenses", "/reports", "/settings"].includes(
-                      path,
-                    )
-                      ? t.text
-                      : t.muted
-                  }
-                  size={20}
-                />
-                <Text style={[s.small, { fontSize: 10 }]}>More</Text>
-              </Pressable>
-            </View>
+                <View
+                  style={{
+                    flex: 1,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    height: 66,
+                    paddingHorizontal: 5,
+                  }}
+                >
+                  {floating && (
+                    <Svg
+                      pointerEvents="none"
+                      width="100%"
+                      height={66}
+                      viewBox={`0 0 ${dockWidth} 66`}
+                      preserveAspectRatio="none"
+                      style={{
+                        position: "absolute",
+                        left: 0,
+                        top: 0,
+                        overflow: "visible",
+                      }}
+                    >
+                      {[14, 10, 6, 2].map((size) => (
+                        <Path
+                          key={size}
+                          d={dockShape}
+                          transform="translate(0 4)"
+                          fill="#000"
+                          stroke="#000"
+                          strokeWidth={size}
+                          opacity={0.018}
+                        />
+                      ))}
+                      <Path
+                        d={dockShape}
+                        fill={t.surface}
+                        stroke={t.border}
+                        strokeWidth={1}
+                      />
+                    </Svg>
+                  )}
+                  {nav(navigation[0], true)}
+                  {nav(navigation[1], true)}
+                  <View style={{ width: width < 360 ? 58 : 68 }} />
+                  {nav(navigation[4], true)}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="More workspace tools"
+                    accessibilityState={{ selected: moreActive }}
+                    onPress={() => go("/more")}
+                    style={mobileTabStyle}
+                  >
+                    <Menu
+                      color={moreActive ? t.text : t.muted}
+                      size={22}
+                      strokeWidth={moreActive ? 2.3 : 1.5}
+                    />
+                    <Text
+                      style={{
+                        fontFamily: font.regular,
+                        fontSize: 11,
+                        color: moreActive ? t.text : t.muted,
+                      }}
+                    >
+                      More
+                    </Text>
+                  </Pressable>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Quick add"
+                  accessibilityState={{ expanded: quickAdd }}
+                  onPress={() => setQuickAdd(true)}
+                  style={({ pressed }) => ({
+                    position: "absolute",
+                    top: floating ? 0 : 11,
+                    left: "50%",
+                    marginLeft: floating ? -28 : -22,
+                    width: floating ? 56 : 44,
+                    height: floating ? 56 : 44,
+                    borderRadius: 28,
+                    backgroundColor: t.action,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    boxShadow: floating
+                      ? "0px 7px 14px rgba(0,0,0,0.24)"
+                      : undefined,
+                    transform: [{ scale: pressed ? 0.94 : 1 }],
+                  })}
+                >
+                  <Plus size={29} strokeWidth={1.45} color={t.inverse} />
+                </Pressable>
+              </View>
+              <Modal
+                visible={quickAdd}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setQuickAdd(false)}
+              >
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "flex-end",
+                    backgroundColor: "#0005",
+                  }}
+                >
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Dismiss quick add"
+                    onPress={() => setQuickAdd(false)}
+                    style={{ flex: 1 }}
+                  />
+                  <View
+                    style={{
+                      width: "100%",
+                      maxWidth: 520,
+                      alignSelf: "center",
+                      backgroundColor: t.surface,
+                      borderTopLeftRadius: 26,
+                      borderTopRightRadius: 26,
+                      padding: 20,
+                      paddingBottom: Math.max(insets.bottom, 20),
+                      gap: 10,
+                    }}
+                  >
+                    <View style={s.between}>
+                      <Text style={[s.body, { fontSize: 20 }]}>Quick add</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Close quick add"
+                        onPress={() => setQuickAdd(false)}
+                        style={s.iconButton}
+                      >
+                        <X size={20} color={t.text} />
+                      </Pressable>
+                    </View>
+                    {(
+                      [
+                        {
+                          mode: "journal",
+                          label: "Write a journal entry",
+                          icon: NotebookPen,
+                        },
+                        {
+                          mode: "transaction",
+                          label: "Add transaction",
+                          icon: Wallet,
+                        },
+                        {
+                          mode: "manual",
+                          label: "Add time manually",
+                          icon: Clock3,
+                        },
+                      ] as const
+                    ).map((action) => (
+                      <Button
+                        key={action.mode}
+                        t={t}
+                        icon={action.icon}
+                        kind="outline"
+                        onPress={() => {
+                          setQuickAdd(false);
+                          open(action.mode);
+                        }}
+                      >
+                        {action.label}
+                      </Button>
+                    ))}
+                  </View>
+                </View>
+              </Modal>
+            </>
           )}
-        </View>
+        </Animated.View>
         {toast ? (
           <View
             accessibilityLiveRegion="polite"
             style={{
               position: "absolute",
-              bottom: 100,
+              bottom: desktop ? 100 : dockBottom + 104,
               left: "10%",
               right: "10%",
               maxWidth: 600,
@@ -822,6 +1100,7 @@ export default function InoApp() {
               : undefined
           }
         />
+        {overlay}
       </View>
     </Context.Provider>
   );

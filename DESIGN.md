@@ -4,7 +4,7 @@ INO uses white paper surfaces, a soft neutral canvas, charcoal controls, and the
 
 ## Typography and layout
 
-Self-hosted DM Sans provides regular, medium, and semibold weights. Large greetings lead into clear actions. Rounded cards use fine neutral borders and restrained shadows. On desktop, a rounded sidebar frames the workspace; small screens retain native navigation and stacked layouts.
+One self-hosted DM Sans Regular font file supplies all application text. Large greetings lead into clear actions. Rounded cards use fine neutral borders and restrained shadows. On desktop, a rounded sidebar frames the workspace; small screens retain native navigation and stacked layouts.
 
 ## Public website
 
@@ -28,4 +28,4 @@ The journal pairs a searchable entry collection with a full-screen phone writing
 
 ## Typeface and scroll showcase
 
-DM Sans is the sole application typeface: regular, medium, and semibold. Shared assets supply the public website, login, iOS/Android UI, and embedded report fonts; browser/system families are fallback only. Public headings use normal styling. The feature showcase uses four complete, full-width cards with their own descriptions and product previews. On viewports tall enough to fit each card, sticky positioning overlaps the cards while GSAP ScrollTrigger narrows rear layers as the next card arrives. The motion reverses with scroll. Attendance, Journal, Expenses, and Calendar each have a numbered card; the redundant feature selector is removed. On small screens, tall cards scroll completely before sticking at a height-aware offset, allowing the next card to overlap. Reduced-motion preferences keep cards in normal document flow. Animation contexts and triggers revert on resize and unmount.
+DM Sans Regular is the sole application font file. Existing explicit weight styles provide synthesized emphasis without loading additional font files. Shared assets supply the public website, login, iOS/Android UI, and embedded report fonts; browser/system families are fallback only. Public headings use normal styling. The feature showcase uses four complete, full-width cards with their own descriptions and product previews. On viewports tall enough to fit each card, sticky positioning overlaps the cards while GSAP ScrollTrigger narrows rear layers as the next card arrives. The motion reverses with scroll. Attendance, Journal, Expenses, and Calendar each have a numbered card; the redundant feature selector is removed. On small screens, tall cards scroll completely before sticking at a height-aware offset, allowing the next card to overlap. Reduced-motion preferences keep cards in normal document flow. Animation contexts and triggers revert on resize and unmount.

@@ -7,6 +7,12 @@ export default function WebPolish() {
     null,
     fontFacesCss +
       `
+    :root.ino-theme-switch::view-transition-old(root),
+    :root.ino-theme-switch::view-transition-new(root) {
+      animation-duration: 320ms;
+      animation-timing-function: cubic-bezier(.4,0,.2,1);
+    }
+    .ino-theme-switch [role="button"], .ino-theme-switch input, .ino-theme-switch textarea { transition: none !important; }
     body { font-family:"DM Sans",sans-serif; }
     button,input,textarea,select { font-family:inherit; }
     html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }

@@ -19,9 +19,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "app.ino.mobile",
       "icon": "./assets/ino-icon.png",
-      "permissions": [
-        "android.permission.MODIFY_AUDIO_SETTINGS"
-      ]
+      "permissions": ["android.permission.MODIFY_AUDIO_SETTINGS"]
     },
     "web": {
       "favicon": "./assets/ino-favicon.png",
@@ -29,6 +27,14 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow INO to pin your current location to an expense when you choose Use current location.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false
+        }
+      ],
       "expo-sqlite",
       "expo-font",
       "expo-sharing",

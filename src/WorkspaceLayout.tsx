@@ -10,6 +10,7 @@ import { View } from "react-native";
 import InoApp from "./InoApp";
 import WebPolish from "./WebPolish";
 import SoundProvider from "./SoundProvider";
+import AttendanceAutomation from "./AttendanceAutomation";
 import { useStore } from "./store";
 const client = new QueryClient();
 export default function Layout() {
@@ -25,7 +26,9 @@ export default function Layout() {
         <View style={{ flex: 1 }}>
           <WebPolish />
           <SoundProvider enabled={soundsEnabled}>
-            <InoApp />
+            <AttendanceAutomation>
+              <InoApp />
+            </AttendanceAutomation>
           </SoundProvider>
           <Slot />
         </View>

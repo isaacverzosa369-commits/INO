@@ -34,18 +34,15 @@ async function fontData(
 }
 export function reportFontCss() {
   if (!cached)
-    cached = Promise.all([
-      fontData(fontAssets.DMSans_400Regular),
-      fontData(fontAssets.DMSans_600SemiBold),
-    ])
+    cached = Promise.all([fontData(fontAssets.DMSans_400Regular)])
       .then((fonts) =>
         fonts
           .map(
-            (data, i) =>
+            (data) =>
               '@font-face{font-family:"DM Sans";src:url("' +
               data +
               '") format("truetype");font-weight:' +
-              (i ? 600 : 400) +
+              400 +
               ";font-style:normal}",
           )
           .join("\n"),

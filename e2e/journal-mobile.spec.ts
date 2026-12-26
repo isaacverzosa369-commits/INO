@@ -29,6 +29,17 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
     await page.getByRole("button", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp("/web/" + name.toLowerCase()));
   }
+  await page.getByRole("button", { name: "Quick add", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Add transaction", exact: true })
+    .click();
+  await expect(
+    page.getByText("Add a transaction", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page
+    .getByRole("button", { name: "More workspace tools", exact: true })
+    .click();
   await page.getByRole("button", { name: "Journal", exact: true }).click();
   await page
     .getByRole("button", { name: "Write an entry", exact: true })

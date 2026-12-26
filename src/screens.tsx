@@ -2,6 +2,7 @@ import JournalNotebook from "./JournalNotebook";
 import DesktopNotebook from "./DesktopNotebook";
 import InternshipProgress from "./InternshipProgress";
 import MobileOverview from "./MobileOverview";
+import ExpenseMap from "./ExpenseMap";
 import React, { useState } from "react";
 import { Text, TextInput, View, useWindowDimensions } from "react-native";
 import {
@@ -32,7 +33,7 @@ export function Overview() {
   return compact ? <MobileOverview /> : <DesktopNotebook />;
 }
 export function AttendanceScreen() {
-  const { data, t, compact, now, open, notify } = useApp(),
+  const { data, t, compact, now, open, notify, go } = useApp(),
     s = styles(t),
     month = dayKey(now, data.settings.timezone).slice(0, 7),
     records = data.attendance.filter((a) =>
@@ -44,14 +45,24 @@ export function AttendanceScreen() {
         title="Your time, accounted for."
         subtitle="Clock in, take a breather, and keep an accurate record."
         action={
-          <Button
-            t={t}
-            icon={Plus}
-            kind="outline"
-            onPress={() => open("manual")}
-          >
-            Manual entry
-          </Button>
+          <View style={[s.row, { flexWrap: "wrap" }]}>
+            <Button
+              t={t}
+              icon={Clock3}
+              kind="outline"
+              onPress={() => go("/settings")}
+            >
+              Set a schedule
+            </Button>
+            <Button
+              t={t}
+              icon={Plus}
+              kind="outline"
+              onPress={() => open("manual")}
+            >
+              Manual entry
+            </Button>
+          </View>
         }
       />
       <View style={[s.grid, compact && { flexDirection: "column" }]}>
@@ -150,6 +161,7 @@ export function ExpensesScreen() {
           </Button>
         }
       />
+      <ExpenseMap date={dayKey(now, data.settings.timezone)} />
       <View style={[s.grid, compact && { flexDirection: "column" }]}>
         <View style={[s.panel, { flex: 1 }]}>
           <Text style={s.small}>AVAILABLE BALANCE · ALL TIME</Text>

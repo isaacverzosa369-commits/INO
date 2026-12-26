@@ -166,8 +166,7 @@ export default function InternshipProgress() {
                 strokeDasharray={circumference}
                 strokeDashoffset={circumference * (1 - progress / 100)}
                 strokeLinecap="round"
-                rotation={-90}
-                origin="71,71"
+                transform="rotate(-90 71 71)"
                 opacity={progress > 0 ? 1 : 0}
               />
             </Svg>

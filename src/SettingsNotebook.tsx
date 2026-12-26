@@ -19,6 +19,7 @@ import {
 import Pressable from "./SoundPressable";
 import CloudAccount from "./CloudAccount";
 import GettingStarted from "./GettingStarted";
+import AutomaticAttendanceSettings from "./AutomaticAttendanceSettings";
 import { useApp } from "./shared";
 import { Button, font, styles } from "./ui";
 import { useStore } from "./store";
@@ -31,8 +32,17 @@ export default function SettingsNotebook({
 }: {
   restore: () => Promise<void>;
 }) {
-  const { data, t, run, open, notify, saving, leaving, leaveWorkspace } =
-    useApp();
+  const {
+    data,
+    t,
+    run,
+    setTheme,
+    open,
+    notify,
+    saving,
+    leaving,
+    leaveWorkspace,
+  } = useApp();
   const session = useStore((state) => state.session);
   const s = styles(t);
   const [search, setSearch] = useState(""),
@@ -215,6 +225,9 @@ export default function SettingsNotebook({
         </View>
       )}
       {show(
+        "automatic attendance schedule time in out weekdays holiday notifications",
+      ) && <AutomaticAttendanceSettings />}
+      {show(
         "internship name school company position hours timezone currency details profile",
       ) && (
         <View>
@@ -355,12 +368,7 @@ export default function SettingsNotebook({
                     accessibilityLabel={`${mode === "light" ? "Light" : "Dark"} appearance`}
                     accessibilityState={{ selected }}
                     disabled={saving}
-                    onPress={() =>
-                      run((d) => ({
-                        ...d,
-                        settings: { ...d.settings, theme: mode },
-                      }))
-                    }
+                    onPress={() => setTheme(mode)}
                     style={{ flex: 1, gap: 9, minHeight: 125 }}
                   >
                     <View

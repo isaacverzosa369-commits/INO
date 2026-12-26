@@ -11,14 +11,20 @@ import Pressable from "./SoundPressable";
 import { dayKey, elapsed, hours } from "./domain";
 import { Button, Heading, font, styles } from "./ui";
 import { AttendanceList, JournalRows, TransactionRows, useApp } from "./shared";
+import { usePhilippineHolidays } from "./AttendanceAutomation";
+import ExpenseMap from "./ExpenseMap";
 export default function NotebookCalendar() {
   const { data, t, now, compact, open } = useApp();
   const s = styles(t);
+  const { holidays, years } = usePhilippineHolidays();
   const { width } = useWindowDimensions();
   const stacked = width < 1250;
   const today = dayKey(now, data.settings.timezone);
   const [offset, setOffset] = useState(0),
     [selected, setSelected] = useState(today);
+  const selectedHoliday = holidays.find(
+    (holiday) => holiday.holiday_date === selected,
+  );
   const base = new Date(today + "T12:00:00");
   base.setDate(1);
   base.setMonth(base.getMonth() + offset);
@@ -54,7 +60,7 @@ export default function NotebookCalendar() {
             A place for every day.
           </Text>
           <Text style={[s.small, { lineHeight: 22 }]}>
-            Your hours, your notes, your small steps forward.
+            Your hours, notes, and Philippine national holidays.
           </Text>
         </View>
         <Button
@@ -69,6 +75,17 @@ export default function NotebookCalendar() {
           Today
         </Button>
       </View>
+      <Text style={[s.small, { lineHeight: 20 }]}>
+        Philippine time · Official national dates for {years.join(", ")}.
+        Additional proclamations are added when confirmed; 2027 Eid dates are
+        pending. Local holidays depend on your city or province.
+      </Text>
+      {!years.includes(year) && (
+        <Text style={s.small}>
+          Holiday dates for {year} are not available yet. Automatic attendance
+          pauses in years without a published calendar.
+        </Text>
+      )}
       <View
         style={{
           flexDirection: stacked ? "column" : "row",
@@ -76,7 +93,12 @@ export default function NotebookCalendar() {
           alignItems: "stretch",
         }}
       >
-        <View style={[s.panel, { flex: 1.5, padding: compact ? 14 : 24 }]}>
+        <View
+          style={[
+            s.panel,
+            { flex: stacked ? undefined : 1.5, padding: compact ? 14 : 24 },
+          ]}
+        >
           <View style={[s.between, { paddingBottom: 22 }]}>
             <View>
               <Text
@@ -161,11 +183,20 @@ export default function NotebookCalendar() {
               const marked =
                 attendance.length + notes.length + costs.length > 0;
               const active = selected === date;
+              const holiday = holidays.find(
+                (holiday) => holiday.holiday_date === date,
+              );
+
               return (
                 <View key={date} style={{ width: "14.2857%", padding: 3 }}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={date}
+                    accessibilityLabel={
+                      date +
+                      (holiday
+                        ? `, ${holiday.name}, ${holiday.kind === "working" ? "special working day" : "non-working holiday"}`
+                        : "")
+                    }
                     accessibilityState={{ selected: active }}
                     aria-selected={active}
                     onPress={() => setSelected(date)}
@@ -180,14 +211,38 @@ export default function NotebookCalendar() {
                           : t.border,
                       backgroundColor: active
                         ? t.text
-                        : date === today
-                          ? t.tint
-                          : t.surface,
+                        : holiday
+                          ? t.raised
+                          : date === today
+                            ? t.tint
+                            : t.surface,
                       padding: compact ? 6 : 10,
                       gap: compact ? 5 : 9,
                       opacity: pressed ? 0.75 : 1,
                     })}
                   >
+                    {holiday && (
+                      <View
+                        pointerEvents="none"
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          right: compact ? 8 : 12,
+                          width: compact ? 5 : 7,
+                          height: compact ? 12 : 18,
+                          backgroundColor:
+                            holiday.kind === "working"
+                              ? "transparent"
+                              : active
+                                ? t.inverse
+                                : t.text,
+                          borderWidth: holiday.kind === "working" ? 1 : 0,
+                          borderColor: active ? t.inverse : t.muted,
+                          borderBottomLeftRadius: 2,
+                          borderBottomRightRadius: 2,
+                        }}
+                      />
+                    )}
                     <Text
                       style={{
                         fontFamily: date === today ? font.bold : font.medium,
@@ -197,6 +252,22 @@ export default function NotebookCalendar() {
                     >
                       {day}
                     </Text>
+                    {holiday && (
+                      <Text
+                        numberOfLines={1}
+                        style={{
+                          fontFamily: font.medium,
+                          fontSize: compact ? 8 : 10,
+                          color: active ? t.inverse : t.muted,
+                        }}
+                      >
+                        {compact
+                          ? holiday.kind === "working"
+                            ? "Work"
+                            : "Off"
+                          : holiday.name}
+                      </Text>
+                    )}
                     {compact ? (
                       <View
                         style={{ flexDirection: "row", gap: 3, marginTop: 8 }}
@@ -263,17 +334,30 @@ export default function NotebookCalendar() {
               paddingTop: 18,
             }}
           >
-            {["Attendance", "Journal", "Expenses"].map((label) => (
+            {[
+              "Non-working holiday",
+              "Special working day",
+              "Attendance",
+              "Journal",
+              "Expenses",
+            ].map((label, index) => (
               <View
                 key={label}
                 style={{ flexDirection: "row", gap: 5, alignItems: "center" }}
               >
                 <View
                   style={{
-                    height: 4,
-                    width: 4,
+                    height: index < 2 ? 8 : 4,
+                    width: index < 2 ? 8 : 4,
                     borderRadius: 3,
-                    backgroundColor: t.muted,
+                    backgroundColor:
+                      index === 0
+                        ? t.text
+                        : index === 1
+                          ? "transparent"
+                          : t.muted,
+                    borderWidth: index === 1 ? 1 : 0,
+                    borderColor: t.muted,
                   }}
                 />
                 <Text
@@ -289,7 +373,7 @@ export default function NotebookCalendar() {
             ))}
           </View>
         </View>
-        <View style={[s.panel, { flex: 1 }]}>
+        <View style={[s.panel, { flex: stacked ? undefined : 1 }]}>
           <View
             style={{
               gap: 8,
@@ -329,6 +413,16 @@ export default function NotebookCalendar() {
               })}
             </Text>
           </View>
+          {selectedHoliday && (
+            <View style={{ gap: 8, paddingBottom: 20 }}>
+              <Text style={s.body}>{selectedHoliday.name}</Text>
+              <Text style={[s.small, { lineHeight: 20 }]}>
+                {selectedHoliday.kind === "working"
+                  ? "Special working day · your normal schedule applies"
+                  : "Philippine non-working holiday · automatic attendance pauses unless you choose to continue in Settings"}
+              </Text>
+            </View>
+          )}
           <Heading t={t} title="Attendance" />
           <AttendanceList condensed records={sessions} />
           <View style={{ height: 23 }} />
@@ -336,6 +430,7 @@ export default function NotebookCalendar() {
           <JournalRows entries={journals} />
           <View style={{ height: 23 }} />
           <Heading t={t} title="Expenses" />
+          <ExpenseMap key={selected} date={selected} />
           <TransactionRows records={transactions} />
         </View>
       </View>

@@ -1,8 +1,12 @@
-﻿import "react-native-url-polyfill/auto";
+import "react-native-url-polyfill/auto";
 import { Platform, AppState } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { createClient, Session } from "@supabase/supabase-js";
 import { Data, validateData } from "./domain";
+import type {
+  AttendanceSchedule,
+  AutomationStatus,
+} from "./attendanceSchedule";
 export const projectUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.replace(
   /\/$/,
   "",
@@ -66,6 +70,34 @@ export async function readRemote(session: Session): Promise<Remote> {
     data: remote.data ? validateData(remote.data) : null,
   };
 }
+export const readAttendanceAutomation = (
+  session: Session,
+): Promise<AutomationStatus> => rpc("attendance_schedule_status", {}, session);
+export const saveAttendanceAutomation = (
+  session: Session,
+  schedule: AttendanceSchedule,
+): Promise<AutomationStatus> =>
+  rpc(
+    "save_attendance_schedule",
+    {
+      expected_version: schedule.version,
+      enabled_value: schedule.enabled,
+      days: schedule.weekdays,
+      in_time: schedule.timeIn,
+      out_time: schedule.timeOut,
+    },
+    session,
+  );
+export const chooseAttendanceHoliday = (
+  session: Session,
+  day: string,
+  pause: boolean,
+): Promise<AutomationStatus> =>
+  rpc(
+    "choose_attendance_holiday",
+    { day_value: day, pause_value: pause },
+    session,
+  );
 export async function writeRemote(
   session: Session,
   data: Data,
@@ -73,7 +105,9 @@ export async function writeRemote(
 ): Promise<number> {
   const { _sync, ...payload } = data;
   return rpc(
-    "save_workspace",
+    data.transactions.some((x) => x.pin)
+      ? "save_workspace_with_pins"
+      : "save_workspace",
     { expected_revision: revision, payload },
     session,
   );

@@ -18,9 +18,11 @@ import { readOAuthRedirectError, signInWithGoogle } from "./googleAuth";
 export default function CloudAccount({
   t,
   welcome = false,
+  initialMode = "signIn",
 }: {
   t: Theme;
   welcome?: boolean;
+  initialMode?: "signIn" | "signUp";
 }) {
   const {
       session,
@@ -34,7 +36,7 @@ export default function CloudAccount({
       recovering,
     } = useStore(),
     s = styles(t);
-  const [mode, setMode] = useState<"signIn" | "signUp" | "reset">("signIn"),
+  const [mode, setMode] = useState<"signIn" | "signUp" | "reset">(initialMode),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [message, setMessage] = useState(""),

@@ -1,3 +1,5 @@
+import MobileWelcome from "./MobileWelcome";
+import { useWindowDimensions } from "react-native";
 import { fontFacesCss } from "./typography";
 import { welcomeStudyCss } from "./welcomeStudyStyles";
 import React from "react";
@@ -11,6 +13,8 @@ export default function AuthWelcome({
   t: Theme;
   onContinue: () => void;
 }) {
+  const { width } = useWindowDimensions();
+  if (width <= 800) return <MobileWelcome onContinue={onContinue} />;
   return (
     <div className="web-welcome">
       <style>{`

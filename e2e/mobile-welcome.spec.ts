@@ -15,7 +15,7 @@ test("mobile welcome adapts to phone sizes and opens email and offline modes", a
     await page.setViewportSize({ width, height });
     await expect(button("Create an account")).toBeInViewport({ ratio: 0.95 });
     await page.waitForTimeout(400);
-    await page.screenshot({ path: "artifacts/forest-" + width + ".png" });
+    await page.screenshot({ path: "artifacts/welcome-" + width + ".png" });
   }
   await button("Continue with email").click();
   await expect(button("Sign in")).toBeVisible();

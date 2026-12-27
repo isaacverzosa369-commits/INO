@@ -3,7 +3,8 @@ import { useThemeTransition } from "./useThemeTransition";
 import Svg, { Path } from "react-native-svg";
 import WorkspaceSkeleton from "./WorkspaceSkeleton";
 import Pressable from "./SoundPressable";
-import { AppState, Modal } from "react-native";
+import { QuickActions, DockIcon } from "./QuickActions";
+import { AppState } from "react-native";
 import * as Linking from "expo-linking";
 import { supabase, cloudConfigured } from "./cloud";
 import AuthWelcome from "./AuthWelcome";
@@ -323,6 +324,13 @@ export default function InoApp() {
   ];
   const nav = (n: (typeof navigation)[number], mobile = false) => {
     const selected = path === n.path;
+    const icon = (
+      <n.icon
+        color={selected ? (mobile ? t.text : t.inverse) : t.muted}
+        size={mobile ? 22 : 18}
+        strokeWidth={selected ? (mobile ? 2.3 : 1.8) : 1.5}
+      />
+    );
     return (
       <Pressable
         key={n.path}
@@ -348,12 +356,14 @@ export default function InoApp() {
               ]
         }
       >
-        <n.icon
-          color={selected ? (mobile ? t.text : t.inverse) : t.muted}
-          size={mobile ? 22 : 18}
-          strokeWidth={selected ? (mobile ? 2.3 : 1.8) : 1.5}
-        />
-        {(mobile || !sidebarCollapsed) && (
+        {mobile && floating ? (
+          <DockIcon active={selected} t={t}>
+            {icon}
+          </DockIcon>
+        ) : (
+          icon
+        )}
+        {((mobile && !floating) || (!mobile && !sidebarCollapsed)) && (
           <Text
             style={{
               color: selected ? (mobile ? t.text : t.inverse) : t.muted,
@@ -738,6 +748,13 @@ export default function InoApp() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Toggle theme"
+                accessibilityValue={{
+                  text:
+                    data.settings.theme === "light"
+                      ? "Light mode"
+                      : "Dark mode",
+                }}
+                testID={data.settings.theme + "-theme-icon"}
                 onPress={() =>
                   setTheme(data.settings.theme === "dark" ? "light" : "dark")
                 }
@@ -751,7 +768,7 @@ export default function InoApp() {
                   },
                 ]}
               >
-                {data.settings.theme === "dark" ? (
+                {data.settings.theme === "light" ? (
                   <Sun size={15} color={t.muted} />
                 ) : (
                   <Moon size={15} color={t.muted} />
@@ -892,20 +909,33 @@ export default function InoApp() {
                     onPress={() => go("/profile")}
                     style={mobileTabStyle}
                   >
-                    <UserRound
-                      color={profileActive ? t.text : t.muted}
-                      size={22}
-                      strokeWidth={profileActive ? 2.3 : 1.5}
-                    />
-                    <Text
-                      style={{
-                        fontFamily: font.regular,
-                        fontSize: 11,
-                        color: profileActive ? t.text : t.muted,
-                      }}
-                    >
-                      Profile
-                    </Text>
+                    {floating ? (
+                      <DockIcon active={profileActive} t={t}>
+                        <UserRound
+                          color={profileActive ? t.text : t.muted}
+                          size={22}
+                          strokeWidth={profileActive ? 2.3 : 1.5}
+                        />
+                      </DockIcon>
+                    ) : (
+                      <>
+                        {" "}
+                        <UserRound
+                          color={profileActive ? t.text : t.muted}
+                          size={22}
+                          strokeWidth={profileActive ? 2.3 : 1.5}
+                        />
+                        <Text
+                          style={{
+                            fontFamily: font.regular,
+                            fontSize: 11,
+                            color: profileActive ? t.text : t.muted,
+                          }}
+                        >
+                          Profile
+                        </Text>
+                      </>
+                    )}
                   </Pressable>
                 </View>
                 <Pressable
@@ -935,84 +965,16 @@ export default function InoApp() {
                   <Plus size={29} strokeWidth={2} color={t.inverse} />
                 </Pressable>
               </View>
-              <Modal
-                visible={quickAdd}
-                transparent
-                animationType="fade"
-                onRequestClose={() => setQuickAdd(false)}
-              >
-                <View
-                  style={{
-                    flex: 1,
-                    justifyContent: "flex-end",
-                    backgroundColor: "#0005",
+              {quickAdd && (
+                <QuickActions
+                  t={t}
+                  anchor={floating ? dockBottom + 66 : 33}
+                  finish={(mode) => {
+                    setQuickAdd(false);
+                    if (mode) open(mode);
                   }}
-                >
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Dismiss quick add"
-                    onPress={() => setQuickAdd(false)}
-                    style={{ flex: 1 }}
-                  />
-                  <View
-                    style={{
-                      width: "100%",
-                      maxWidth: 520,
-                      alignSelf: "center",
-                      backgroundColor: t.surface,
-                      borderTopLeftRadius: 26,
-                      borderTopRightRadius: 26,
-                      padding: 20,
-                      paddingBottom: Math.max(insets.bottom, 20),
-                      gap: 10,
-                    }}
-                  >
-                    <View style={s.between}>
-                      <Text style={[s.body, { fontSize: 20 }]}>Quick add</Text>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel="Close quick add"
-                        onPress={() => setQuickAdd(false)}
-                        style={s.iconButton}
-                      >
-                        <X size={20} color={t.text} />
-                      </Pressable>
-                    </View>
-                    {(
-                      [
-                        {
-                          mode: "journal",
-                          label: "Write a journal entry",
-                          icon: NotebookPen,
-                        },
-                        {
-                          mode: "transaction",
-                          label: "Add transaction",
-                          icon: Wallet,
-                        },
-                        {
-                          mode: "manual",
-                          label: "Add time manually",
-                          icon: Clock3,
-                        },
-                      ] as const
-                    ).map((action) => (
-                      <Button
-                        key={action.mode}
-                        t={t}
-                        icon={action.icon}
-                        kind="outline"
-                        onPress={() => {
-                          setQuickAdd(false);
-                          open(action.mode);
-                        }}
-                      >
-                        {action.label}
-                      </Button>
-                    ))}
-                  </View>
-                </View>
-              </Modal>
+                />
+              )}
             </>
           )}
         </Animated.View>

@@ -10,10 +10,15 @@ test("landing page phone fits its screen at each breakpoint", async ({
   for (const width of [320, 390, 768, 1440, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     const box = await phone.boundingBox();
+    expect(box!.width).toBeGreaterThan(width >= 1440 ? 220 : 155);
     expect(box!.x + box!.width).toBeLessThanOrEqual(width);
     const tiles = await phone.locator(".preview-tiles").boundingBox();
     const dock = await phone.locator(".preview-nav span").boundingBox();
     expect(tiles!.y + tiles!.height).toBeLessThan(dock!.y);
+    if (width === 390)
+      await page
+        .locator(".hero-art")
+        .screenshot({ path: "artifacts/phone-small.png" });
     if (width === 1440)
       await page
         .locator(".hero-art")

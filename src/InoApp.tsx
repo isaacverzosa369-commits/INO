@@ -704,37 +704,36 @@ export default function InoApp() {
                       : "Local mode - not signed in"}
                 </Text>
               )}
-              {!(compact && profileActive) && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    session ? "Sign out" : "Leave local workspace"
-                  }
-                  disabled={leaving || saving}
-                  onPress={leaveWorkspace}
-                  style={[
-                    s.row,
-                    {
-                      minHeight: 44,
-                      minWidth: 44,
-                      justifyContent: "center",
-                      paddingHorizontal: compact ? 0 : 12,
-                      opacity: leaving || saving ? 0.5 : 1,
-                    },
-                  ]}
-                >
-                  <LogOut size={18} color={t.text} />
-                  {!compact && (
-                    <Text style={[s.body, { fontSize: 12 }]}>
-                      {leaving
-                        ? "Leaving..."
-                        : session
-                          ? "Sign out"
-                          : "Leave local workspace"}
-                    </Text>
-                  )}
-                </Pressable>
-              )}
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  session ? "Sign out" : "Leave local workspace"
+                }
+                disabled={leaving || saving}
+                onPress={leaveWorkspace}
+                style={[
+                  s.row,
+                  {
+                    minHeight: 44,
+                    minWidth: 44,
+                    justifyContent: "center",
+                    paddingHorizontal: compact ? 0 : 12,
+                    opacity: leaving || saving ? 0.5 : 1,
+                  },
+                ]}
+              >
+                <LogOut size={18} color={t.text} />
+                {!compact && (
+                  <Text style={[s.body, { fontSize: 12 }]}>
+                    {leaving
+                      ? "Leaving..."
+                      : session
+                        ? "Sign out"
+                        : "Leave local workspace"}
+                  </Text>
+                )}
+              </Pressable>
               {compact && !profileActive && path !== "/settings" && (
                 <Pressable
                   accessibilityRole="button"

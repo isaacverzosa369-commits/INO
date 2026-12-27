@@ -4,7 +4,11 @@ import {
   ArrowUpRight,
   BookOpen,
   ChevronRight,
-  LogOut,
+  GraduationCap,
+  Building2,
+  BriefcaseBusiness,
+  BookMarked,
+  Clock3,
   Pencil,
   Settings2,
   UserRound,
@@ -27,25 +31,27 @@ export default function Profile({
   percent: number;
   signedIn: boolean;
 }) {
-  const {
-    data,
-    t,
-    compact,
-    go,
-    open,
-    startTutorial,
-    leaveWorkspace,
-    saving,
-    leaving,
-  } = useApp();
+  const { data, t, compact, go, open, startTutorial } = useApp();
   const s = styles(t);
-  const { company, position, school, requiredHours } = data.settings;
+  const { company, position, school, requiredHours, program, bio, dailyHours } =
+    data.settings;
   const initials = name
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+  const details = [
+    { label: "School", value: school, icon: GraduationCap },
+    { label: "Program", value: program, icon: BookMarked },
+    { label: "Company", value: company, icon: Building2 },
+    { label: "Role", value: position, icon: BriefcaseBusiness },
+    {
+      label: "Schedule",
+      value: dailyHours ? dailyHours + " hours per day" : "",
+      icon: Clock3,
+    },
+  ].filter((row) => row.value);
   const items = [
     { label: "Settings", icon: Settings2, action: () => go("/settings") },
     { label: "Replay tutorial", icon: BookOpen, action: startTutorial },
@@ -100,6 +106,13 @@ export default function Profile({
           <Text numberOfLines={1} style={s.small}>
             {email || (signedIn ? "Signed in" : "Local workspace")}
           </Text>
+          {!!bio && (
+            <Text
+              style={[s.body, { marginTop: 6, fontSize: 14, lineHeight: 20 }]}
+            >
+              {bio}
+            </Text>
+          )}
         </View>
         <Pencil size={17} color={t.muted} strokeWidth={1.6} />
       </Pressable>
@@ -176,31 +189,50 @@ export default function Profile({
             style={{ width: 86, height: 100, marginTop: 2 }}
           />
         </View>
-        {!!(school || company || position) && (
-          <View
-            style={{
-              borderTopWidth: 1,
-              borderColor: paper + "32",
-              paddingTop: 12,
-              gap: 4,
-              marginTop: 8,
-            }}
-          >
-            {!!school && (
-              <Text style={[s.body, { color: paper }]}>{school}</Text>
-            )}
-            {!!(company || position) && (
-              <Text
-                style={[
-                  s.small,
-                  { color: paper, opacity: 0.8, lineHeight: 18 },
-                ]}
-              >
-                {[position, company].filter(Boolean).join(" at ")}
-              </Text>
-            )}
-          </View>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Edit internship details"
+        onPress={() => open("setup")}
+        style={({ pressed }) => [
+          surface,
+          {
+            paddingHorizontal: 18,
+            paddingVertical: 16,
+            gap: 14,
+            opacity: pressed ? 0.75 : 1,
+          },
+        ]}
+      >
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Text style={[s.body, { fontSize: 17, letterSpacing: -0.4 }]}>
+            Internship details
+          </Text>
+          <ChevronRight color={t.muted} size={17} />
+        </View>
+        {!school && !position && !company && !program && (
+          <Text style={s.small}>Add your school, course and placement.</Text>
         )}
+        {details.map(({ label, value, icon: Icon }) => (
+          <View
+            key={label}
+            style={{ flexDirection: "row", alignItems: "flex-start", gap: 10 }}
+          >
+            <Icon size={17} strokeWidth={1.6} color={t.muted} />
+            <Text style={[s.small, { width: 64, lineHeight: 19 }]}>
+              {label}
+            </Text>
+            <Text style={[s.body, { flex: 1, fontSize: 14, lineHeight: 19 }]}>
+              {value}
+            </Text>
+          </View>
+        ))}
       </Pressable>
       <View style={[surface, { paddingHorizontal: 18 }]}>
         {items.map(({ label, icon: Icon, action }, index) => (
@@ -233,25 +265,6 @@ export default function Profile({
           </Pressable>
         ))}
       </View>
-      {compact && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={leaveWorkspace}
-          disabled={saving || leaving}
-          style={{
-            minHeight: 46,
-            alignItems: "center",
-            justifyContent: "center",
-            flexDirection: "row",
-            gap: 8,
-          }}
-        >
-          <LogOut size={16} color={t.muted} />
-          <Text style={s.small}>
-            {signedIn ? "Sign out" : "Leave local workspace"}
-          </Text>
-        </Pressable>
-      )}
     </View>
   );
 }

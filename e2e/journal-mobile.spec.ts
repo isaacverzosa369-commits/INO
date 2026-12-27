@@ -36,7 +36,25 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
   await page.getByRole("button", { name: "Profile", exact: true }).click();
   await page.getByRole("button", { name: "Edit profile", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Full name" })).toBeVisible();
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  for (const [name, value] of [
+    ["Full name", "Sam Cruz"],
+    ["About me (optional)", "Learning to build accessible apps."],
+    ["Course or program (optional)", "BS Computer Science"],
+    ["School or university", "Sample University"],
+    ["Company", "Studio"],
+    ["Internship position", "Software development intern"],
+  ])
+    await page.getByRole("textbox", { name, exact: true }).fill(value);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("BS Computer Science")).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByText("Learning to build accessible apps."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Leave local workspace" }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: "artifacts/profile-details.png" });
   for (const label of ["Expenses", "Reports", "Journal"])
     await expect(
       page.getByRole("button", { name: label, exact: true }),

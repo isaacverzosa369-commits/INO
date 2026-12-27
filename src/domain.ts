@@ -36,6 +36,8 @@ export type Transaction = {
 };
 export type Settings = {
   name: string;
+  bio?: string;
+  program?: string;
   school: string;
   company: string;
   position: string;
@@ -256,6 +258,9 @@ export function validateData(input: unknown): Data {
       "timezone",
       "currency",
     ]) ||
+    (d.settings.bio !== undefined && typeof d.settings.bio !== "string") ||
+    (d.settings.program !== undefined &&
+      typeof d.settings.program !== "string") ||
     !["dark", "light"].includes(d.settings.theme) ||
     !finite(d.settings.requiredHours) ||
     d.settings.requiredHours <= 0 ||

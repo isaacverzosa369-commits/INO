@@ -110,6 +110,8 @@ export default function Editor({
         : "60",
     ),
     [name, setName] = useState(data.settings.name),
+    [bio, setBio] = useState(data.settings.bio ?? ""),
+    [program, setProgram] = useState(data.settings.program ?? ""),
     [school, setSchool] = useState(data.settings.school),
     [company, setCompany] = useState(data.settings.company),
     [position, setPosition] = useState(data.settings.position),
@@ -226,6 +228,8 @@ export default function Editor({
           settings: {
             ...d.settings,
             name: name.trim(),
+            bio: bio.trim(),
+            program: program.trim(),
             school: school.trim(),
             company: company.trim(),
             position: position.trim(),
@@ -426,6 +430,19 @@ export default function Editor({
                   label="Full name"
                   value={name}
                   onChange={setName}
+                  t={t}
+                />
+                <Field
+                  label="About me (optional)"
+                  value={bio}
+                  onChange={setBio}
+                  t={t}
+                  placeholder="What are you learning or working toward?"
+                />
+                <Field
+                  label="Course or program (optional)"
+                  value={program}
+                  onChange={setProgram}
                   t={t}
                 />
                 <Field

@@ -38,7 +38,6 @@ import {
   House,
   LogOut,
   UserRound,
-  Pencil,
   Moon,
   NotebookPen,
   PanelLeftClose,
@@ -61,7 +60,8 @@ import {
 import { Button, Logo, font, styles, themes } from "./ui";
 import { onStorageChange } from "./persistence";
 import Editor, { Dialog } from "./Editor";
-import { Context, PageTitle } from "./shared";
+import Profile from "./Profile";
+import { Context } from "./shared";
 import {
   AttendanceScreen,
   ExpensesScreen,
@@ -672,7 +672,11 @@ export default function InoApp() {
                   },
                 ]}
               >
-                {desktop ? "Workspace" : "INO"}
+                {desktop
+                  ? "Workspace"
+                  : compact && profileActive
+                    ? "Profile"
+                    : "INO"}
               </Text>
               {!compact && <ChevronRight size={11} color={t.muted} />}
               {!compact && (
@@ -700,36 +704,38 @@ export default function InoApp() {
                       : "Local mode - not signed in"}
                 </Text>
               )}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  session ? "Sign out" : "Leave local workspace"
-                }
-                disabled={leaving || saving}
-                onPress={leaveWorkspace}
-                style={[
-                  s.row,
-                  {
-                    minHeight: 44,
-                    minWidth: 44,
-                    justifyContent: "center",
-                    paddingHorizontal: compact ? 0 : 12,
-                    opacity: leaving || saving ? 0.5 : 1,
-                  },
-                ]}
-              >
-                <LogOut size={18} color={t.text} />
-                {!compact && (
-                  <Text style={[s.body, { fontSize: 12 }]}>
-                    {leaving
-                      ? "Leaving..."
-                      : session
-                        ? "Sign out"
-                        : "Leave local workspace"}
-                  </Text>
-                )}
-              </Pressable>
-              {compact && path !== "/settings" && (
+              {!(compact && profileActive) && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    session ? "Sign out" : "Leave local workspace"
+                  }
+                  disabled={leaving || saving}
+                  onPress={leaveWorkspace}
+                  style={[
+                    s.row,
+                    {
+                      minHeight: 44,
+                      minWidth: 44,
+                      justifyContent: "center",
+                      paddingHorizontal: compact ? 0 : 12,
+                      opacity: leaving || saving ? 0.5 : 1,
+                    },
+                  ]}
+                >
+                  <LogOut size={18} color={t.text} />
+                  {!compact && (
+                    <Text style={[s.body, { fontSize: 12 }]}>
+                      {leaving
+                        ? "Leaving..."
+                        : session
+                          ? "Sign out"
+                          : "Leave local workspace"}
+                    </Text>
+                  )}
+                </Pressable>
+              )}
+              {compact && !profileActive && path !== "/settings" && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Open settings"
@@ -772,7 +778,7 @@ export default function InoApp() {
             </View>
           </View>
           <ScrollView
-            key={tourPath ?? "workspace"}
+            key={tourPath ?? (profileActive ? "profile" : "workspace")}
             contentContainerStyle={{
               padding: compact ? 20 : 32,
               paddingTop: compact ? 8 : 38,
@@ -791,127 +797,39 @@ export default function InoApp() {
             {path === "/reports" && <ReportsScreen />}
             {path === "/settings" && <SettingsScreen />}
             {profileActive && (
+              <Profile
+                name={displayName}
+                email={session?.user.email}
+                signedIn={!!session}
+                hours={total / 3600000}
+                percent={percent}
+              />
+            )}
+            {!profileActive && (
               <View
-                style={{ width: "100%", maxWidth: 720, alignSelf: "center" }}
+                style={[
+                  s.between,
+                  {
+                    borderTopWidth: 1,
+                    borderColor: t.border,
+                    marginTop: 34,
+                    paddingTop: 22,
+                  },
+                ]}
               >
-                <PageTitle
-                  title="Profile"
-                  subtitle="Your account and internship details."
-                />
-                <View style={[s.panel, { gap: 18, padding: 20 }]}>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 14,
-                    }}
-                  >
-                    <View
-                      style={{
-                        width: 56,
-                        height: 56,
-                        borderRadius: 28,
-                        backgroundColor: t.tint,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      {displayName ? (
-                        <Text style={[s.body, { fontSize: 19 }]}>
-                          {displayName
-                            .split(/\s+/)
-                            .slice(0, 2)
-                            .map((part) => part[0])
-                            .join("")
-                            .toUpperCase()}
-                        </Text>
-                      ) : (
-                        <UserRound size={26} color={t.text} />
-                      )}
-                    </View>
-                    <View style={{ flex: 1, gap: 5 }}>
-                      <Text style={[s.body, { fontSize: 20 }]}>
-                        {displayName || "Your profile"}
-                      </Text>
-                      <Text style={s.small}>
-                        {session?.user.email || "Local workspace"}
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={{ gap: 8 }}>
-                    {!!data.settings.school && (
-                      <Text style={s.body}>{data.settings.school}</Text>
-                    )}
-                    <Text style={s.small}>
-                      {[data.settings.position, data.settings.company]
-                        .filter(Boolean)
-                        .join(" at ") ||
-                        "Add your internship details to personalize your profile."}
-                    </Text>
-                    <Text style={s.small}>
-                      Training goal - {data.settings.requiredHours} hours
-                    </Text>
-                  </View>
-                  <Button t={t} icon={Pencil} onPress={() => open("setup")}>
-                    Edit profile
-                  </Button>
-                </View>
-                <Text
-                  style={[
-                    s.small,
-                    { marginTop: 26, marginBottom: 10, letterSpacing: 1.2 },
-                  ]}
-                >
-                  MY WORKSPACE
+                <Text style={[s.small, { fontSize: 10 }]}>
+                  Track your time. Document your journey.
                 </Text>
-                <View style={[s.panel, { padding: 6 }]}>
-                  {[
-                    ...navigation.filter((n) =>
-                      ["/journal", "/expenses", "/reports"].includes(n.path),
-                    ),
-                    { path: "/settings", label: "Settings", icon: Settings2 },
-                  ].map(({ path: destination, label, icon: Icon }) => (
-                    <Pressable
-                      key={destination}
-                      accessibilityRole="button"
-                      accessibilityLabel={label}
-                      onPress={() => go(destination)}
-                      style={({ pressed }) => [
-                        s.navItem,
-                        { backgroundColor: pressed ? t.tint : "transparent" },
-                      ]}
-                    >
-                      <Icon size={19} color={t.text} />
-                      <Text style={[s.body, { flex: 1 }]}>{label}</Text>
-                      <ChevronRight size={16} color={t.muted} />
-                    </Pressable>
-                  ))}
-                </View>
+                {!compact && (
+                  <View style={s.row}>
+                    <Logo color={t.muted} size={14} />
+                    <Text style={[s.small, { fontSize: 10 }]}>
+                      Made for the days that shape you.
+                    </Text>
+                  </View>
+                )}
               </View>
             )}
-            <View
-              style={[
-                s.between,
-                {
-                  borderTopWidth: 1,
-                  borderColor: t.border,
-                  marginTop: 34,
-                  paddingTop: 22,
-                },
-              ]}
-            >
-              <Text style={[s.small, { fontSize: 10 }]}>
-                Track your time. Document your journey.
-              </Text>
-              {!compact && (
-                <View style={s.row}>
-                  <Logo color={t.muted} size={14} />
-                  <Text style={[s.small, { fontSize: 10 }]}>
-                    Made for the days that shape you.
-                  </Text>
-                </View>
-              )}
-            </View>
           </ScrollView>
           {!desktop && (
             <>

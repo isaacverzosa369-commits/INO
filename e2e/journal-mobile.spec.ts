@@ -24,6 +24,16 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
   ).toBeVisible();
   await page.getByRole("button", { name: "Profile", exact: true }).click();
   await expect(page).toHaveURL(/\/web\/profile$/);
+  await expect(
+    page.getByRole("button", { name: "Edit profile" }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: "artifacts/profile-mobile.png" });
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: "artifacts/profile-dark.png" });
+  await page.getByRole("button", { name: "View attendance progress" }).click();
+  await expect(page).toHaveURL(/\/attendance$/);
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
   await page.getByRole("button", { name: "Edit profile", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Full name" })).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();

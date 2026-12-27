@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+﻿import { test, expect } from "@playwright/test";
 test("mobile tools stay reachable and journal drafts survive editing and reload", async ({
   page,
 }) => {
@@ -37,9 +37,20 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
   await page.getByRole("button", { name: "Edit profile", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Full name" })).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  for (const name of ["Expenses", "Reports", "Settings"]) {
-    await page.getByRole("button", { name: "Profile", exact: true }).click();
-    await page.getByRole("button", { name, exact: true }).click();
+  for (const label of ["Expenses", "Reports", "Journal"])
+    await expect(
+      page.getByRole("button", { name: label, exact: true }),
+    ).toHaveCount(0);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page).toHaveURL(/settings$/);
+  for (const name of ["Expenses", "Reports"]) {
+    await page.getByRole("button", { name: "Overview", exact: true }).click();
+    await page
+      .getByRole("button", {
+        name: name === "Expenses" ? "View allowance and expenses" : name,
+        exact: true,
+      })
+      .click();
     await expect(page).toHaveURL(new RegExp("/web/" + name.toLowerCase()));
   }
   await page.getByRole("button", { name: "Quick add", exact: true }).click();
@@ -50,8 +61,10 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
     page.getByText("Add a transaction", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await page.getByRole("button", { name: "Profile", exact: true }).click();
-  await page.getByRole("button", { name: "Journal", exact: true }).click();
+  await page.getByRole("button", { name: "Overview", exact: true }).click();
+  await page
+    .getByRole("button", { name: "View all journal entries", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "Write an entry", exact: true })
     .click();

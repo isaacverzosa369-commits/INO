@@ -4,13 +4,10 @@ import {
   ArrowUpRight,
   BookOpen,
   ChevronRight,
-  FileText,
   LogOut,
-  NotebookPen,
   Pencil,
   Settings2,
   UserRound,
-  Wallet,
 } from "lucide-react-native";
 import { useApp } from "./shared";
 import { styles, font } from "./ui";
@@ -49,16 +46,9 @@ export default function Profile({
     .map((part) => part[0])
     .join("")
     .toUpperCase();
-  const groups = [
-    [
-      { label: "Journal", icon: NotebookPen, action: () => go("/journal") },
-      { label: "Expenses", icon: Wallet, action: () => go("/expenses") },
-      { label: "Reports", icon: FileText, action: () => go("/reports") },
-    ],
-    [
-      { label: "Settings", icon: Settings2, action: () => go("/settings") },
-      { label: "Replay tutorial", icon: BookOpen, action: startTutorial },
-    ],
+  const items = [
+    { label: "Settings", icon: Settings2, action: () => go("/settings") },
+    { label: "Replay tutorial", icon: BookOpen, action: startTutorial },
   ];
   const surface = { backgroundColor: t.surface, borderRadius: 23 };
   const ink = data.settings.theme === "dark" ? "#f1efe8" : "#232425";
@@ -212,39 +202,37 @@ export default function Profile({
           </View>
         )}
       </Pressable>
-      {groups.map((group) => (
-        <View key={group[0].label} style={[surface, { paddingHorizontal: 18 }]}>
-          {group.map(({ label, icon: Icon, action }, index) => (
-            <Pressable
-              key={label}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              onPress={action}
-              style={({ pressed }) => ({
+      <View style={[surface, { paddingHorizontal: 18 }]}>
+        {items.map(({ label, icon: Icon, action }, index) => (
+          <Pressable
+            key={label}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={action}
+            style={({ pressed }) => ({
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 14,
+              opacity: pressed ? 0.55 : 1,
+            })}
+          >
+            <Icon size={19} strokeWidth={1.6} color={t.muted} />
+            <View
+              style={{
+                flex: 1,
+                minHeight: 55,
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 14,
-                opacity: pressed ? 0.55 : 1,
-              })}
+                borderColor: t.border,
+                borderBottomWidth: index === items.length - 1 ? 0 : 1,
+              }}
             >
-              <Icon size={19} strokeWidth={1.6} color={t.muted} />
-              <View
-                style={{
-                  flex: 1,
-                  minHeight: 55,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  borderColor: t.border,
-                  borderBottomWidth: index === group.length - 1 ? 0 : 1,
-                }}
-              >
-                <Text style={[s.body, { flex: 1, fontSize: 15 }]}>{label}</Text>
-                <ChevronRight size={17} color={t.muted} />
-              </View>
-            </Pressable>
-          ))}
-        </View>
-      ))}
+              <Text style={[s.body, { flex: 1, fontSize: 15 }]}>{label}</Text>
+              <ChevronRight size={17} color={t.muted} />
+            </View>
+          </Pressable>
+        ))}
+      </View>
       {compact && (
         <Pressable
           accessibilityRole="button"

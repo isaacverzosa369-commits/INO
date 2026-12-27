@@ -4,10 +4,12 @@ import {
   BatteryFull,
   Clock3,
   House,
-  NotebookPen,
+  CalendarDays,
+  Plus,
+  UserRound,
+  Wifi,
   Signal,
   Sun,
-  Wallet,
 } from "lucide-react-native";
 
 import { mascots } from "./mascots";
@@ -65,13 +67,20 @@ export function StoreBadge({ platform }: { platform: "ios" | "android" }) {
 export function PhonePreview() {
   return (
     <div className="phone" aria-label="Preview of the INO mobile app">
+      <span className="phone-keys" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
       <div className="phone-screen">
         <div className="phone-status">
           <b>9:41</b>
           <span className="island" />
           <span>
-            <Signal size={10} />
-            <BatteryFull size={12} />
+            <Signal size={11} strokeWidth={3} />
+            <Wifi size={11} strokeWidth={2.6} />
+            <BatteryFull size={16} strokeWidth={2.3} />
           </span>
         </div>
         <div className="preview-brand">
@@ -129,23 +138,16 @@ export function PhonePreview() {
             <small>Journal</small>
           </div>
         </div>
-        <div className="preview-nav">
+        <div className="preview-nav" aria-hidden="true">
           <b>
-            <House size={14} />
-            <small>Home</small>
+            <House size={15} />
           </b>
+          <Clock3 size={15} />
           <span>
-            <Clock3 size={14} />
-            <small>Time</small>
+            <Plus size={19} />
           </span>
-          <span>
-            <NotebookPen size={14} />
-            <small>Journal</small>
-          </span>
-          <span>
-            <Wallet size={14} />
-            <small>Expenses</small>
-          </span>
+          <CalendarDays size={15} />
+          <UserRound size={15} />
         </div>
       </div>
     </div>

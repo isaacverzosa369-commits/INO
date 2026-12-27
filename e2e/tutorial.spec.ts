@@ -6,6 +6,11 @@ for (const skip of [true, false])
       ? "new user skips and replays from Settings"
       : "new user resumes, practices and completes tutorial",
     async ({ page }) => {
+      const warnings: string[] = [];
+      page.on("console", (msg) => {
+        if (msg.text().includes("Unexpected text node"))
+          warnings.push(msg.text());
+      });
       if (!skip) await page.setViewportSize({ width: 390, height: 844 });
       let metadata: Record<string, unknown> = {};
       const user = () => ({
@@ -113,5 +118,6 @@ for (const skip of [true, false])
         );
         await expect(button("Start tutorial")).toBeVisible();
       }
+      expect(warnings).toEqual([]);
     },
   );

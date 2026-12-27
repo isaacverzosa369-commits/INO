@@ -602,7 +602,7 @@ function Coach({
                     {practice ? "Practice clock out" : "Practice clock in"}
                   </Button>
                 ))}
-              {error && <Text style={white}>{error}</Text>}
+              {error ? <Text style={white}>{error}</Text> : null}
             </View>
           </View>
           <View pointerEvents="none" style={{ alignItems: "center", gap: 6 }}>

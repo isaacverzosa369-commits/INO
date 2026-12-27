@@ -1,4 +1,5 @@
 ﻿import { test, expect } from "@playwright/test";
+test.use({ hasTouch: true });
 test("mobile tools stay reachable and journal drafts survive editing and reload", async ({
   page,
 }) => {
@@ -37,12 +38,12 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
   await page.getByRole("button", { name: "Edit profile", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Full name" })).toBeVisible();
   for (const [name, value] of [
-    ["Full name", "Sam Cruz"],
+    ["Full name", "Sam Andrea Dela Cruz"],
     ["About me (optional)", "Learning to build accessible apps."],
     ["Course or program (optional)", "BS Computer Science"],
     ["School or university", "Sample University"],
     ["Company", "Studio"],
-    ["Internship position", "Software development intern"],
+    ["Internship position", "Full stack application development intern"],
   ])
     await page.getByRole("textbox", { name, exact: true }).fill(value);
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -55,6 +56,14 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
     page.getByRole("button", { name: "Leave local workspace" }),
   ).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: "artifacts/profile-details.png" });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(
+    page.getByText("Full stack application development intern"),
+  ).toBeVisible();
+  const replay = page.getByRole("button", { name: "Replay tutorial" });
+  await replay.scrollIntoViewIfNeeded();
+  await replay.click({ trial: true, timeout: 3500 });
+  await page.setViewportSize({ width: 390, height: 844 });
   for (const label of ["Expenses", "Reports", "Journal"])
     await expect(
       page.getByRole("button", { name: label, exact: true }),

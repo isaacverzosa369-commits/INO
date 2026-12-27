@@ -705,26 +705,27 @@ export default function InoApp() {
                 </Text>
               )}
 
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  session ? "Sign out" : "Leave local workspace"
-                }
-                disabled={leaving || saving}
-                onPress={leaveWorkspace}
-                style={[
-                  s.row,
-                  {
-                    minHeight: 44,
-                    minWidth: 44,
-                    justifyContent: "center",
-                    paddingHorizontal: compact ? 0 : 12,
-                    opacity: leaving || saving ? 0.5 : 1,
-                  },
-                ]}
-              >
-                <LogOut size={18} color={t.text} />
-                {!compact && (
+              {!compact && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    session ? "Sign out" : "Leave local workspace"
+                  }
+                  disabled={leaving || saving}
+                  onPress={leaveWorkspace}
+                  style={[
+                    s.row,
+                    {
+                      minHeight: 44,
+                      minWidth: 44,
+                      justifyContent: "center",
+                      paddingHorizontal: 12,
+                      opacity: leaving || saving ? 0.5 : 1,
+                    },
+                  ]}
+                >
+                  <LogOut size={18} color={t.text} />
+
                   <Text style={[s.body, { fontSize: 12 }]}>
                     {leaving
                       ? "Leaving..."
@@ -732,24 +733,6 @@ export default function InoApp() {
                         ? "Sign out"
                         : "Leave local workspace"}
                   </Text>
-                )}
-              </Pressable>
-              {compact && !profileActive && path !== "/settings" && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Open settings"
-                  onPress={() => go("/settings")}
-                  style={[
-                    s.iconButton,
-                    {
-                      backgroundColor: t.surface,
-                      borderRadius: 15,
-                      borderWidth: 1,
-                      borderColor: t.border,
-                    },
-                  ]}
-                >
-                  <Settings2 size={18} color={t.text} />
                 </Pressable>
               )}
               <Pressable

@@ -19,6 +19,9 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
     },
   );
   await page.goto("/web");
+  await expect(
+    page.getByRole("button", { name: /Open settings|Leave local workspace/ }),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Calendar", exact: true }).click();
   await expect(
     page.getByText("A place for every day.", { exact: true }),
@@ -54,7 +57,7 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Leave local workspace" }),
-  ).toBeInViewport({ ratio: 1 });
+  ).toHaveCount(0);
   await page.screenshot({ path: "artifacts/profile-details.png" });
   await page.setViewportSize({ width: 320, height: 640 });
   await expect(
@@ -70,6 +73,9 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
     ).toHaveCount(0);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page).toHaveURL(/settings$/);
+  await expect(
+    page.getByRole("button", { name: "Leave local workspace" }),
+  ).toBeVisible();
   for (const name of ["Expenses", "Reports"]) {
     await page.getByRole("button", { name: "Overview", exact: true }).click();
     await page

@@ -28,7 +28,7 @@ export const phonePreviewCss = `
 .phone .preview-nav span{width:39px;height:39px;color:white;background:#171717;transform:translateY(-17px);border:2px solid white;box-shadow:0 3px 6px #0002}
 
 .download-site .phone-stage{
-  --device-scale:.85;position:absolute;bottom:13px;right:6%;width:267px;height:556px;z-index:3;
+  --device-scale:.85;position:absolute;bottom:13px;right:clamp(-48px, 600px - 50vw, -12px);width:267px;height:556px;z-index:3;
   transform:scale(var(--device-scale));transform-origin:bottom right;isolation:isolate;
 }
 .download-site .phone-stage .phone{
@@ -59,8 +59,8 @@ export const phonePreviewCss = `
 }
 @media(prefers-reduced-motion:reduce){.download-site .phone-stage .phone{transform:none}}
 @media(min-width:1500px){.download-site .phone-stage{--device-scale:.91;bottom:14px}}
-@media(max-width:1100px){.download-site .phone-stage{--device-scale:.74}}
+@media(max-width:1100px){.download-site .phone-stage{--device-scale:.74;right:0}}
 @media(max-width:850px){.download-site .phone-stage{--device-scale:.64;bottom:10px}}
-@media(max-width:640px){.download-site .phone-stage{--device-scale:.69;bottom:10px}}
+@media(max-width:640px){.download-site .phone-stage{--device-scale:.69;right:9px;bottom:10px}}
 @media(max-width:360px){.download-site .phone-stage{--device-scale:.61}}
 `;

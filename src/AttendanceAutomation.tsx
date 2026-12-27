@@ -9,6 +9,7 @@ import React, {
 import { AppState, Modal, Text, View } from "react-native";
 import { Bell } from "lucide-react-native";
 import {
+  ScheduleUnavailableError,
   readAttendanceAutomation,
   saveAttendanceAutomation,
   chooseAttendanceHoliday,
@@ -75,13 +76,15 @@ export default function AttendanceAutomation({
         setResult({ owner: session.user.id, status });
         setError("");
       }
-    } catch {
+    } catch (cause) {
       if (
         ownerRef.current === session.user.id &&
         version === requestVersion.current
       )
         setError(
-          "Automatic attendance is unavailable right now. Reconnect and try again.",
+          cause instanceof ScheduleUnavailableError
+            ? "Automatic attendance has not been set up on the server. Use the time tracker or Manual entry for now."
+            : "Could not load your schedule. Try again or check your connection.",
         );
     } finally {
       if (ownerRef.current === session.user.id) setLoading(false);
@@ -116,7 +119,7 @@ export default function AttendanceAutomation({
     const expectedOwner = session.user.id;
     const status = await action();
     if (ownerRef.current !== expectedOwner)
-      throw new Error("Your account changed. Reopen Settings.");
+      throw new Error("Your account changed. Reopen your schedule in Time.");
     requestVersion.current++;
     setResult({ owner: expectedOwner, status });
     setError("");
@@ -131,7 +134,7 @@ export default function AttendanceAutomation({
       );
     await useStore.getState().synchronize();
     if (ownerRef.current !== session.user.id)
-      throw new Error("Your account changed. Reopen Settings.");
+      throw new Error("Your account changed. Reopen your schedule in Time.");
     // A new empty account has nothing to upload until a setting is changed.
     if (
       useStore.getState().syncStatus === "synced" &&

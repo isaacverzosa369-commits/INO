@@ -422,7 +422,7 @@ export default function NotebookCalendar() {
               <Text style={[s.small, { lineHeight: 20 }]}>
                 {selectedHoliday.kind === "working"
                   ? "Special working day · your normal schedule applies"
-                  : "Philippine non-working holiday · automatic attendance pauses unless you choose to continue in Settings"}
+                  : "Philippine non-working holiday · automatic attendance pauses unless you choose to continue under Time > Set a schedule"}
               </Text>
             </View>
           )}

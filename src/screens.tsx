@@ -1,3 +1,4 @@
+import AutomaticAttendanceSettings from "./AutomaticAttendanceSettings";
 import { TourTarget } from "./shared";
 import JournalNotebook from "./JournalNotebook";
 import DesktopNotebook from "./DesktopNotebook";
@@ -34,7 +35,8 @@ export function Overview() {
   return compact ? <MobileOverview /> : <DesktopNotebook />;
 }
 export function AttendanceScreen() {
-  const { data, t, compact, now, open, notify, go } = useApp(),
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const { data, t, compact, now, open, notify } = useApp(),
     s = styles(t),
     month = dayKey(now, data.settings.timezone).slice(0, 7),
     records = data.attendance.filter((a) =>
@@ -51,9 +53,9 @@ export function AttendanceScreen() {
               t={t}
               icon={Clock3}
               kind="outline"
-              onPress={() => go("/settings")}
+              onPress={() => setScheduleOpen((open) => !open)}
             >
-              Set a schedule
+              {scheduleOpen ? "Hide schedule" : "Set a schedule"}
             </Button>
             <Button
               t={t}
@@ -66,6 +68,11 @@ export function AttendanceScreen() {
           </View>
         }
       />
+      {scheduleOpen && (
+        <View style={{ marginBottom: 20 }}>
+          <AutomaticAttendanceSettings />
+        </View>
+      )}
       <View style={[s.grid, compact && { flexDirection: "column" }]}>
         <View style={{ flex: 1 }}>
           <Tracker />

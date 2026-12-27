@@ -229,9 +229,9 @@ export default function AutomaticAttendanceSettings() {
         <Text style={[s.body, { fontSize: 18 }]}>Automatic attendance</Text>
       </View>
       <Text style={[s.small, { lineHeight: 21 }]}>
-        Set your weekly hours once. Your account logs scheduled time even while
-        INO is closed, and your progress updates when you return. Philippine
-        holiday notifications let you choose whether to pause.
+        Choose your workdays and time-in and time-out in Philippine time. Once
+        enabled, your schedule runs even when INO is closed. Review holiday
+        decisions here.
       </Text>
       {!session ? (
         <Text style={s.small}>

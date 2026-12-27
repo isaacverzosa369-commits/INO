@@ -19,7 +19,6 @@ import {
 import Pressable from "./SoundPressable";
 import CloudAccount from "./CloudAccount";
 
-import AutomaticAttendanceSettings from "./AutomaticAttendanceSettings";
 import { useApp } from "./shared";
 import { Button, font, styles } from "./ui";
 import { useStore } from "./store";
@@ -219,9 +218,7 @@ export default function SettingsNotebook({
           </View>
         </View>
       )}
-      {show(
-        "automatic attendance schedule time in out weekdays holiday notifications",
-      ) && <AutomaticAttendanceSettings />}
+
       {show(
         "internship name school company position hours timezone currency details profile",
       ) && (

@@ -12,7 +12,10 @@ test("local calendar marks Philippine holidays and explains signed-in scheduling
   await expect(
     page.getByText("Philippine non-working holiday", { exact: false }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Attendance", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Set a schedule", exact: true })
+    .click();
   await expect(
     page.getByText(
       "Sign in and sync your account to use automatic attendance.",
@@ -33,6 +36,7 @@ test("signed-in user saves a weekly schedule and answers the holiday notificatio
   page,
 }) => {
   await page.clock.setFixedTime(new Date("2026-12-26T05:00:00Z"));
+  let installed = false;
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const user = {
@@ -85,8 +89,11 @@ test("signed-in user saves a weekly schedule and answers the holiday notificatio
     else if (name === "save_workspace") {
       remote = { revision: remote.revision + 1, data: body.payload };
       result = remote.revision;
-    } else if (name === "attendance_schedule_status") result = status;
-    else if (name === "save_attendance_schedule") {
+    } else if (name === "attendance_schedule_status") {
+      if (!installed)
+        return route.fulfill({ status: 404, json: { code: "PGRST202" } });
+      result = status;
+    } else if (name === "save_attendance_schedule") {
       saved.push(body);
       status.schedule = {
         enabled: body.enabled_value,
@@ -109,7 +116,15 @@ test("signed-in user saves a weekly schedule and answers the holiday notificatio
     .getByRole("textbox", { name: "Password", exact: true })
     .fill("test-only-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Attendance", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Set a schedule", exact: true })
+    .click();
+  await expect(
+    page.getByText(/has not been set up on the server/),
+  ).toBeVisible();
+  installed = true;
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
   await page
     .getByRole("switch", { name: "Automatic attendance", exact: true })
     .click();

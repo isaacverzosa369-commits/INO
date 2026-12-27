@@ -35,6 +35,7 @@ if (supabase && Platform.OS !== "web")
     else supabase.auth.stopAutoRefresh();
   });
 export type Remote = { revision: number; data: Data | null };
+export class ScheduleUnavailableError extends Error {}
 async function rpc(
   name: string,
   body: unknown,
@@ -54,6 +55,12 @@ async function rpc(
       signal: abort.signal,
     });
     const result = await response.json();
+    if (
+      !response.ok &&
+      name === "attendance_schedule_status" &&
+      result.code === "PGRST202"
+    )
+      throw new ScheduleUnavailableError();
     if (!response.ok)
       throw new Error(result.message || "Cloud request failed.");
     return result;

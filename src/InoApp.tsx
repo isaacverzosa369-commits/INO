@@ -921,6 +921,8 @@ export default function InoApp() {
                     width: floating ? 56 : 44,
                     height: floating ? 56 : 44,
                     borderRadius: 28,
+                    borderWidth: floating ? 3 : 0,
+                    borderColor: t.surface,
                     backgroundColor: t.action,
                     alignItems: "center",
                     justifyContent: "center",
@@ -930,7 +932,7 @@ export default function InoApp() {
                     transform: [{ scale: pressed ? 0.94 : 1 }],
                   })}
                 >
-                  <Plus size={29} strokeWidth={1.45} color={t.inverse} />
+                  <Plus size={29} strokeWidth={2} color={t.inverse} />
                 </Pressable>
               </View>
               <Modal

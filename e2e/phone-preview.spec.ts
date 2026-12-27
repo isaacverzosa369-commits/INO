@@ -22,3 +22,41 @@ test("landing page phone fits its screen at each breakpoint", async ({
       await phone.screenshot({ path: "artifacts/phone-" + width + ".png" });
   }
 });
+test("hover reveals the screen and leaving restores the cat", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const cat = page.locator(".phone-companion");
+  const hero = page.locator(".hero-art");
+  const button = page.locator(".phone-reveal");
+  await expect(cat).toBeVisible();
+  await page.waitForTimeout(1300);
+  await hero.screenshot({ path: "artifacts/phone-rest.png" });
+  await button.hover();
+  await expect(cat).toHaveCSS("opacity", "0");
+  await page.waitForTimeout(300);
+  await hero.screenshot({ path: "artifacts/phone-hover.png" });
+  await page.mouse.move(1, 1);
+  await expect(cat).toHaveCSS("opacity", "1");
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(cat).toHaveCSS("opacity", "0");
+  await page.keyboard.press("Escape");
+  await expect(cat).toHaveCSS("opacity", "1");
+});
+test("touch toggles preview", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 375, height: 812 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await page.goto("/");
+  const button = page.locator(".phone-reveal");
+  await button.tap();
+  await expect(page.locator(".phone-companion")).toHaveCSS("opacity", "0");
+  await button.tap();
+  await expect(page.locator(".phone-companion")).toHaveCSS("opacity", "1");
+  await page.close();
+});

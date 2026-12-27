@@ -65,91 +65,117 @@ export function StoreBadge({ platform }: { platform: "ios" | "android" }) {
   );
 }
 export function PhonePreview() {
+  const [revealed, setRevealed] = React.useState(false);
   return (
-    <div className="phone" aria-label="Preview of the INO mobile app">
-      <span className="phone-keys" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
-      <div className="phone-screen">
-        <div className="phone-status">
-          <b>9:41</b>
-          <span className="island" />
-          <span>
-            <Signal size={11} strokeWidth={3} />
-            <Wifi size={11} strokeWidth={2.6} />
-            <BatteryFull size={16} strokeWidth={2.3} />
-          </span>
-        </div>
-        <div className="preview-brand">
-          <img className="preview-app-logo" src={appLogo} alt="" />
-          <b>INO</b>
-          <span>
-            <Sun size={13} />
-          </span>
-        </div>
-        <p className="preview-date">YOUR INTERNSHIP, IN FOCUS</p>
-        <h3>
-          A little progress.
-          <br />
-          Every single day.
-        </h3>
-        <div className="preview-greeting">
-          <img src={mascots.welcome} alt="" />
-          <p>
-            Make today count.
+    <div className="phone-stage" onMouseLeave={() => setRevealed(false)}>
+      <button
+        type="button"
+        className="phone-reveal"
+        aria-label="Reveal INO phone screen"
+        aria-pressed={revealed}
+        onClick={(event) => {
+          if (
+            event.detail === 0 ||
+            !window.matchMedia("(hover:hover) and (pointer:fine)").matches
+          )
+            setRevealed((v) => !v);
+        }}
+        onBlur={() => setRevealed(false)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setRevealed(false);
+        }}
+      />
+      <div className="phone" aria-label="Preview of the INO mobile app">
+        <span className="phone-keys" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <div className="phone-screen">
+          <div className="phone-status">
+            <b>9:41</b>
+            <span className="island" />
+            <span>
+              <Signal size={11} strokeWidth={3} />
+              <Wifi size={11} strokeWidth={2.6} />
+              <BatteryFull size={16} strokeWidth={2.3} />
+            </span>
+          </div>
+          <div className="preview-brand">
+            <img className="preview-app-logo" src={appLogo} alt="" />
+            <b>INO</b>
+            <span>
+              <Sun size={13} />
+            </span>
+          </div>
+          <p className="preview-date">YOUR INTERNSHIP, IN FOCUS</p>
+          <h3>
+            A little progress.
             <br />
-            <strong>You've got this!</strong>
-          </p>
-        </div>
-        <div className="preview-row">
-          <b>Your overview</b>
-          <span>
-            This week <ArrowUpRight size={9} />
-          </span>
-        </div>
-        <div className="preview-stats">
-          <div>
-            <small>HOURS LOGGED</small>
-            <strong>
-              32<span> / 40</span>
-            </strong>
-            <div className="progress">
-              <i />
+            Every single day.
+          </h3>
+          <div className="preview-greeting">
+            <img src={mascots.welcome} alt="" />
+            <p>
+              Make today count.
+              <br />
+              <strong>You've got this!</strong>
+            </p>
+          </div>
+          <div className="preview-row">
+            <b>Your overview</b>
+            <span>
+              This week <ArrowUpRight size={9} />
+            </span>
+          </div>
+          <div className="preview-stats">
+            <div>
+              <small>HOURS LOGGED</small>
+              <strong>
+                32<span> / 40</span>
+              </strong>
+              <div className="progress">
+                <i />
+              </div>
+              <small>One step closer to your goal.</small>
             </div>
-            <small>One step closer to your goal.</small>
           </div>
-        </div>
-        <div className="preview-tiles">
-          <div>
+          <div className="preview-tiles">
+            <div>
+              <span>
+                <ArrowUpRight size={12} />
+              </span>
+              <strong>4 days</strong>
+              <small>Attendance</small>
+            </div>
+            <div>
+              <span>
+                <ArrowUpRight size={12} />
+              </span>
+              <strong>3 entries</strong>
+              <small>Journal</small>
+            </div>
+          </div>
+          <div className="preview-nav" aria-hidden="true">
+            <b>
+              <House size={15} />
+            </b>
+            <Clock3 size={15} />
             <span>
-              <ArrowUpRight size={12} />
+              <Plus size={19} />
             </span>
-            <strong>4 days</strong>
-            <small>Attendance</small>
+            <CalendarDays size={15} />
+            <UserRound size={15} />
           </div>
-          <div>
-            <span>
-              <ArrowUpRight size={12} />
-            </span>
-            <strong>3 entries</strong>
-            <small>Journal</small>
-          </div>
-        </div>
-        <div className="preview-nav" aria-hidden="true">
-          <b>
-            <House size={15} />
-          </b>
-          <Clock3 size={15} />
-          <span>
-            <Plus size={19} />
-          </span>
-          <CalendarDays size={15} />
-          <UserRound size={15} />
         </div>
       </div>
+      <img
+        className="phone-companion"
+        src={mascots.welcome}
+        alt=""
+        draggable={false}
+      />
     </div>
   );
 }

@@ -18,7 +18,6 @@ import {
   Smartphone,
 } from "lucide-react-native";
 import {
-  mascot,
   StoreBadge,
   PhonePreview,
   storeUrl,
@@ -125,11 +124,6 @@ export default function WebsitePage() {
           <div className="hero-art">
             <HeroWorkspace />
             <PhonePreview />
-            <img
-              className="hero-mascot"
-              src={mascot}
-              alt="INO’s cat mascot wearing glasses and holding a clipboard"
-            />
           </div>
         </section>
         <div className="capabilities wrap" aria-label="INO workspace tools">

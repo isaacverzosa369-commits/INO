@@ -1,18 +1,18 @@
 export const phonePreviewCss = `
 .download-site .phone {
-  --device-scale:.68;
-  position:absolute;right:-8px;bottom:0;z-index:2;
+  inset:0;transform-origin:center;
+  position:absolute;z-index:2;
   width:267px;height:556px;padding:9px;
   border:1px solid #303034;border-radius:46px;
   background:linear-gradient(115deg,#292a2c,#c8c6c3 9%,#515256 15%,#28292b 36%,#a5a5a4 58%,#333438 70%,#bdbcb9 95%,#414348);
   box-shadow:inset 0 0 0 1px #ffffff65,0 2px 3px #0003,0 14px 22px -10px #0004,0 35px 46px -24px #12131655;
-  transform:scale(var(--device-scale));transform-origin:bottom right;transition:none
+
 }
 .download-site .phone::before {content:"";position:absolute;inset:3px;background:#080809;border-radius:42px;box-shadow:0 0 0 1px #111}
 .phone-keys i{position:absolute;background:linear-gradient(90deg,#222,#888 45%,#252526);width:3px;left:-4px;border-radius:2px 0 0 2px;top:99px;height:24px}
 .phone-keys i:nth-child(2){top:144px;height:43px}
 .phone-keys i:nth-child(3){top:198px;height:43px}
-.phone-keys i:last-child{left:auto;right:-4px;top:161px;height:68px;border-radius:0 2px 2px 0}
+.phone-keys i:last-child{left:auto;top:161px;height:68px;border-radius:0 2px 2px 0}
 .download-site .phone-screen{position:relative;height:100%;padding:7px 14px 0;border:0;border-radius:36px;background:var(--navy);overflow:hidden}
 .phone-screen::after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:87px;height:3.5px;border-radius:6px;background:#101011}
 .download-site .phone-status{position:relative;height:24px;color:#0b0b0c;padding:0 8px 0 16px;font:600 10px/1 system-ui}
@@ -26,9 +26,41 @@ export const phonePreviewCss = `
 .phone .preview-nav{left:11px;right:11px;bottom:17px;padding:5px 9px;height:43px;border:1px solid #0001;border-radius:26px;background:white;align-items:center;color:#595957;box-shadow:0 4px 15px #0001}
 .phone .preview-nav b,.phone .preview-nav span{display:grid;place-items:center;border-radius:50%;width:28px;height:28px;color:#181818;background:#efefed}
 .phone .preview-nav span{width:39px;height:39px;color:white;background:#171717;transform:translateY(-17px);border:2px solid white;box-shadow:0 3px 6px #0002}
-@media(min-width:1500px){.download-site .phone{--device-scale:.73;right:-10px;bottom:8px}}
-@media(max-width:1100px){.download-site .phone{--device-scale:.59;right:-9px}}
-@media(max-width:850px){.download-site .phone{--device-scale:.51;right:-12px;bottom:3px}}
-@media(max-width:640px){.download-site .phone{--device-scale:.55;right:-3px;bottom:0}}
-@media(max-width:360px){.download-site .phone{--device-scale:.49}}
+
+.download-site .phone-stage{
+  --device-scale:.68;position:absolute;bottom:13px;right:5%;width:267px;height:556px;z-index:3;
+  transform:scale(var(--device-scale));transform-origin:bottom right;isolation:isolate;
+}
+.download-site .phone-stage .phone{
+  transition:transform 540ms cubic-bezier(.22,1,.36,1);
+  box-shadow:inset 0 0 0 1px #ffffff85,2px 0 #838487,5px 0 #44464a,7px 0 #1e2022,10px 17px 24px -11px #0004,16px 30px 54px -22px #12131666;
+}
+.phone-stage .phone-keys i:last-child{right:-8px;box-shadow:1px 0 1px #111}
+.phone-stage .phone-companion{
+  position:absolute;z-index:4;left:-32%;bottom:1%;width:112%;height:51%;
+  object-fit:contain;pointer-events:none;filter:drop-shadow(0 10px 10px #0002);
+  transition:opacity 310ms ease 55ms,transform 460ms cubic-bezier(.22,1,.36,1);
+}
+.download-site .phone-reveal{
+ position:absolute;inset:0 -8% 0 -18%;z-index:5;background:transparent;border:0;padding:0;border-radius:46px;
+ cursor:pointer;touch-action:manipulation;
+}
+.phone-reveal:focus-visible{outline:3px solid currentColor;outline-offset:6px}
+.phone-stage:has(.phone-reveal[aria-pressed="true"]){--phone-open:1}
+@media(hover:hover) and (pointer:fine){
+ .phone-stage:has(.phone-reveal:hover){--phone-open:1}
+}
+.download-site .phone-stage .phone{
+ transform:perspective(1650px) translateY(calc(-9px * var(--phone-open,0))) rotateZ(calc(7deg - 7deg * var(--phone-open,0))) rotateY(calc(-12deg - 6deg * var(--phone-open,0)));
+}
+.phone-stage .phone-companion{
+ opacity:calc(1 - var(--phone-open,0));
+ transform:translateY(calc(8px * var(--phone-open,0))) scale(calc(1 - .04 * var(--phone-open,0)));
+}
+@media(prefers-reduced-motion:reduce){.download-site .phone-stage .phone{transform:none}}
+@media(min-width:1500px){.download-site .phone-stage{--device-scale:.73;bottom:14px}}
+@media(max-width:1100px){.download-site .phone-stage{--device-scale:.59}}
+@media(max-width:850px){.download-site .phone-stage{--device-scale:.51;bottom:10px}}
+@media(max-width:640px){.download-site .phone-stage{--device-scale:.55;bottom:10px}}
+@media(max-width:360px){.download-site .phone-stage{--device-scale:.49}}
 `;

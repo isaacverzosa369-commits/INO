@@ -1,5 +1,70 @@
 import { test, expect } from "@playwright/test";
 
+test("Quick start plays in view and supports sound, captions and chapter navigation", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const video = page.locator("#guide video");
+  const controls = page.getByRole("group", { name: "Video controls" });
+  await expect(video).toHaveJSProperty("paused", true);
+  await page.getByRole("link", { name: "Quick start", exact: true }).click();
+  await expect(video).toHaveJSProperty("muted", true);
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0);
+  await controls.getByRole("button", { name: "Unmute" }).click();
+  await expect(video).toHaveJSProperty("muted", false);
+  await controls.getByRole("button", { name: "English captions" }).click();
+  await expect
+    .poll(() =>
+      video.evaluate((v: HTMLVideoElement) => v.textTracks[0].cues?.length),
+    )
+    .toBeGreaterThan(0);
+  const replay = page.getByRole("button", {
+    name: /Replay your day in Manila/,
+  });
+  await replay.click();
+  await expect(replay).toHaveAttribute("aria-current", "time");
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(33);
+  const leave = () =>
+    page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  const enter = () =>
+    video.evaluate((v) =>
+      v.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+  await leave();
+  await expect(video).toHaveJSProperty("paused", true);
+  await enter();
+  await expect(video).toHaveJSProperty("paused", false);
+  await controls.getByRole("button", { name: "Pause video" }).click();
+  await leave();
+  await expect(video).not.toBeInViewport();
+  await enter();
+  await expect(video).toBeInViewport();
+  await expect(video).toHaveJSProperty("paused", true);
+});
+
+test("Quick start on phones waits for a tap with reduced motion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#guide");
+  const video = page.locator("#guide video");
+  await expect(video).toBeInViewport({ ratio: 0.8 });
+  await expect(video).toHaveJSProperty("paused", true);
+  await page.getByRole("button", { name: "Start walkthrough" }).click();
+  await expect(video).toHaveJSProperty("paused", false);
+  await page.getByRole("button", { name: /Replay your day in Manila/ }).click();
+  await expect(video).toBeInViewport({ ratio: 0.8 });
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(33);
+});
+
 test("product tour, guide, and FAQs work with mouse and keyboard", async ({
   page,
 }) => {
@@ -59,7 +124,7 @@ test("website screenshots and layout at desktop and phone widths", async ({
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    await page.locator(".hero-mascot").waitFor();
+    await page.locator(".hero-art .phone-companion").waitFor();
     await expect(page.locator("body")).toHaveCSS(
       "background-color",
       "rgb(250, 250, 248)",

@@ -10,7 +10,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  ChevronDown,
   Cloud,
   FileText,
   Laptop,
@@ -30,6 +29,7 @@ import HeroWorkspace from "./HeroWorkspace";
 import { appLogo } from "./identity";
 import { isRetiredCache } from "./legacyMigration";
 import WebsiteNav from "./WebsiteNav";
+import QuickStartVideo from "./QuickStartVideo";
 
 const questions = [
   {
@@ -61,6 +61,14 @@ const questions = [
 
 export default function WebsitePage() {
   const revealRef = useScrollTextReveal();
+  useEffect(() => {
+    // A direct link can arrive before the client-rendered section exists.
+    if (window.location.hash !== "#guide") return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("guide")?.scrollIntoView({ behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   useEffect(() => {
     document.title = "INO — Internship Notebook & Organizer";
     if ("serviceWorker" in navigator)
@@ -210,6 +218,7 @@ export default function WebsitePage() {
           </div>
         </section>
         <section className="guide-section section wrap" id="guide">
+          <QuickStartVideo />
           <div className="section-heading">
             <div>
               <ScrollRevealHeading>

@@ -29,6 +29,21 @@ export default function WebPolish() {
     }
     .ino-theme-switch [role="button"], .ino-theme-switch input, .ino-theme-switch textarea { transition: none !important; }
     body { font-family:"DM Sans",sans-serif; }
+    :is([data-testid="dock-glass"], [data-testid="fixed-navigation"], [data-testid="workspace-sidebar"]) {
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      backdrop-filter: blur(22px) saturate(155%);
+      background-image: linear-gradient(130deg, rgba(255,255,255,.18), transparent 43%, rgba(126,157,207,.09));
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      [data-testid="dock-glass"] { background-color: var(--dock-solid) !important; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      :is([data-testid="dock-glass"], [data-testid="fixed-navigation"], [data-testid="workspace-sidebar"]) {
+        background-color: var(--dock-solid) !important;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
     button,input,textarea,select { font-family:inherit; }
     html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
     [role="button"] { touch-action: manipulation; transition: background-color 160ms ease, opacity 120ms ease, transform 160ms cubic-bezier(.2,.8,.2,1); }

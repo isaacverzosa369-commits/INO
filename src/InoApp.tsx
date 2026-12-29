@@ -1,5 +1,6 @@
 import GettingStarted, { FirstRunTutorial } from "./GettingStarted";
 import { useThemeTransition } from "./useThemeTransition";
+import { BlurTargetView, BlurView } from "expo-blur";
 import Svg, { Path } from "react-native-svg";
 import WorkspaceSkeleton from "./WorkspaceSkeleton";
 import Pressable from "./SoundPressable";
@@ -100,6 +101,7 @@ function usesFloatingNavigation() {
 export default function InoApp() {
   const [tourPath, setTourPath] = useState<string | null>(null);
   const [manual, setManual] = useState(false);
+  const blurTarget = React.useRef<React.ComponentRef<typeof View>>(null);
   const tutorialTarget = React.useRef<React.ComponentRef<typeof View>>(null);
   const {
       data,
@@ -131,6 +133,11 @@ export default function InoApp() {
   const { transition, overlay } = useThemeTransition();
   const dockBottom = Math.max(18, insets.bottom + 6);
   const dockInset = width < 360 ? 10 : 18;
+  const darkGlass = data.settings.theme === "dark";
+  const glassTint = darkGlass
+    ? "rgba(23,25,31,0.75)"
+    : "rgba(255,255,255,0.68)";
+  const rim = darkGlass ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.92)";
   const dockWidth = Math.min(width, 480) - 2 * dockInset;
   const mid = dockWidth / 2;
   const dockShape = `M33 0.5 H${mid - 55} C${mid - 30} 0.5 ${mid - 39} 35 ${mid} 35 S${mid + 30} 0.5 ${mid + 55} 0.5 H${dockWidth - 33} a32.5 32.5 0 0 1 0 65 H33 a32.5 32.5 0 0 1 0 -65 Z`;
@@ -457,7 +464,13 @@ export default function InoApp() {
         timerAction,
       }}
     >
-      <View style={[s.root, { paddingTop: insets.top }]}>
+      <View
+        style={[
+          s.root,
+          { paddingTop: insets.top },
+          Platform.OS === "web" && { ["--dock-solid" as string]: t.surface },
+        ]}
+      >
         <StatusBar style={data.settings.theme === "dark" ? "light" : "dark"} />
         {desktop && (
           <Animated.View
@@ -466,8 +479,10 @@ export default function InoApp() {
             style={{
               width: sidebarCollapsed ? 76 : 222,
               borderRightWidth: 1,
-              backgroundColor: t.surface,
-              borderColor: t.border,
+              backgroundColor: glassTint,
+              borderColor: rim,
+              boxShadow: "4px 0px 24px rgba(12,22,45,0.06)",
+              zIndex: 1,
               padding: sidebarCollapsed ? 10 : 17,
               paddingTop: 27,
             }}
@@ -744,61 +759,63 @@ export default function InoApp() {
               </Pressable>
             </View>
           </View>
-          <Animated.ScrollView
-            key={path}
-            entering={pageEntrance}
-            contentContainerStyle={{
-              padding: compact ? 20 : 32,
-              paddingTop: compact ? 8 : 38,
-              paddingBottom: floating ? dockBottom + 112 : 45,
-              maxWidth: 1380,
-              width: "100%",
-              alignSelf: "center",
-            }}
-            keyboardShouldPersistTaps="handled"
-          >
-            {path === "/" && <Overview />}
-            {path === "/attendance" && <AttendanceScreen />}
-            {path === "/journal" && <JournalScreen />}
-            {path === "/expenses" && <ExpensesScreen />}
-            {path === "/calendar" && <CalendarScreen />}
-            {path === "/reports" && <ReportsScreen />}
-            {path === "/settings" && <SettingsScreen />}
-            {profileActive && (
-              <Profile
-                name={displayName}
-                email={session?.user.email}
-                signedIn={!!session}
-                hours={total / 3600000}
-                percent={percent}
-              />
-            )}
-            {!profileActive && (
-              <View
-                style={[
-                  s.between,
-                  {
-                    borderTopWidth: 1,
-                    borderColor: t.border,
-                    marginTop: 34,
-                    paddingTop: 22,
-                  },
-                ]}
-              >
-                <Text style={[s.small, { fontSize: 10 }]}>
-                  Track your time. Document your journey.
-                </Text>
-                {!compact && (
-                  <View style={s.row}>
-                    <Logo color={t.muted} size={14} />
-                    <Text style={[s.small, { fontSize: 10 }]}>
-                      Made for the days that shape you.
-                    </Text>
-                  </View>
-                )}
-              </View>
-            )}
-          </Animated.ScrollView>
+          <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
+            <Animated.ScrollView
+              key={path}
+              entering={pageEntrance}
+              contentContainerStyle={{
+                padding: compact ? 20 : 32,
+                paddingTop: compact ? 8 : 38,
+                paddingBottom: floating ? dockBottom + 112 : 45,
+                maxWidth: 1380,
+                width: "100%",
+                alignSelf: "center",
+              }}
+              keyboardShouldPersistTaps="handled"
+            >
+              {path === "/" && <Overview />}
+              {path === "/attendance" && <AttendanceScreen />}
+              {path === "/journal" && <JournalScreen />}
+              {path === "/expenses" && <ExpensesScreen />}
+              {path === "/calendar" && <CalendarScreen />}
+              {path === "/reports" && <ReportsScreen />}
+              {path === "/settings" && <SettingsScreen />}
+              {profileActive && (
+                <Profile
+                  name={displayName}
+                  email={session?.user.email}
+                  signedIn={!!session}
+                  hours={total / 3600000}
+                  percent={percent}
+                />
+              )}
+              {!profileActive && (
+                <View
+                  style={[
+                    s.between,
+                    {
+                      borderTopWidth: 1,
+                      borderColor: t.border,
+                      marginTop: 34,
+                      paddingTop: 22,
+                    },
+                  ]}
+                >
+                  <Text style={[s.small, { fontSize: 10 }]}>
+                    Track your time. Document your journey.
+                  </Text>
+                  {!compact && (
+                    <View style={s.row}>
+                      <Logo color={t.muted} size={14} />
+                      <Text style={[s.small, { fontSize: 10 }]}>
+                        Made for the days that shape you.
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )}
+            </Animated.ScrollView>
+          </BlurTargetView>
           {!desktop && (
             <>
               <View
@@ -819,9 +836,10 @@ export default function InoApp() {
                       }
                     : {
                         flexDirection: "row",
-                        backgroundColor: t.surface,
+                        backgroundColor: glassTint,
                         borderTopWidth: 1,
-                        borderColor: t.border,
+                        borderColor: rim,
+                        boxShadow: "0px -4px 24px rgba(12,22,45,0.08)",
                       }
                 }
               >
@@ -834,7 +852,38 @@ export default function InoApp() {
                     paddingHorizontal: 5,
                   }}
                 >
-                  {floating && (
+                  {floating && Platform.OS === "web" && (
+                    <div
+                      aria-hidden
+                      data-testid="dock-glass"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        pointerEvents: "none",
+                        backgroundColor: glassTint,
+                        clipPath: `path("${dockShape}")`,
+                      }}
+                    />
+                  )}
+                  {floating && Platform.OS !== "web" && (
+                    <BlurView
+                      pointerEvents="none"
+                      blurTarget={blurTarget}
+                      blurMethod="dimezisBlurViewSdk31Plus"
+                      tint={darkGlass ? "dark" : "light"}
+                      intensity={65}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        overflow: "hidden",
+                        borderRadius: 33,
+                        borderWidth: 1,
+                        borderColor: rim,
+                        backgroundColor: glassTint,
+                      }}
+                    />
+                  )}
+                  {floating && Platform.OS === "web" && (
                     <Svg
                       pointerEvents="none"
                       width="100%"
@@ -861,8 +910,8 @@ export default function InoApp() {
                       ))}
                       <Path
                         d={dockShape}
-                        fill={t.surface}
-                        stroke={t.border}
+                        fill="none"
+                        stroke={rim}
                         strokeWidth={1}
                       />
                     </Svg>

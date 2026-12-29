@@ -13,6 +13,8 @@ for (const device of ["iPhone 13", "iPad Pro 11 landscape", "Desktop Chrome"]) {
           name: /Open a local workspace|Continue on this device/,
         })
         .click();
+      const glass = device === "Desktop Chrome" ? "workspace-sidebar" : "dock-glass";
+      await expect(page.getByTestId(glass)).toHaveCSS("backdrop-filter", /blur/);
       if (device === "Desktop Chrome") {
         await expect(page.getByTestId("workspace-sidebar")).toBeVisible();
         await page.setViewportSize({ width: 800, height: 850 });

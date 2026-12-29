@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Modal,
   StyleSheet,
@@ -158,12 +158,14 @@ export function QuickActions({
     for (const choice of Object.values(choices)) {
       choice.set(withTiming(0, { duration: 150, easing: ease }));
     }
-    progress.value = withTiming(
-      0,
-      { duration: 160, easing: ease, reduceMotion: ReduceMotion.System },
-      (done) => {
-        if (done) scheduleOnRN(finish, mode);
-      },
+    progress.set(
+      withTiming(
+        0,
+        { duration: 160, easing: ease, reduceMotion: ReduceMotion.System },
+        (done) => {
+          if (done) scheduleOnRN(finish, mode);
+        },
+      ),
     );
   }
   return (

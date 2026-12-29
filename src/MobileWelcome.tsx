@@ -1,6 +1,5 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,9 +10,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { ArrowLeft, Mail, ArrowUpRight } from "lucide-react-native";
+import { ArrowLeft, Mail, ArrowUpRight, ArrowRight } from "lucide-react-native";
 import { font, themes, Logo } from "./ui";
-import { mascotSources } from "./mascots";
+import WelcomePreview from "./WelcomePreview";
 import { readOAuthRedirectError, signInWithGoogle } from "./googleAuth";
 import { useStore } from "./store";
 import CloudAccount from "./CloudAccount";
@@ -48,14 +47,14 @@ export default function MobileWelcome({
   const available = height - top - bottom;
   const tight = available < 590;
   const short = available < 720;
-  const artSize = Math.min(width * 0.62, tight ? 120 : short ? 168 : 232);
+  const artSize = tight ? 118 : short ? 170 : 232;
   if (mode || recovering)
     return (
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={{ flex: 1, backgroundColor: themes.dark.bg }}
+        style={{ flex: 1, backgroundColor: themes.light.bg }}
       >
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
@@ -79,14 +78,14 @@ export default function MobileWelcome({
                 marginBottom: 16,
               }}
             >
-              <ArrowLeft size={19} color="#F2F4ED" />
-              <Text style={{ fontFamily: font.medium, color: "#F2F4ED" }}>
+              <ArrowLeft size={19} color="#171B22" />
+              <Text style={{ fontFamily: font.medium, color: "#171B22" }}>
                 Back to welcome
               </Text>
             </Pressable>
           )}
           <CloudAccount
-            t={themes.dark}
+            t={themes.light}
             welcome
             initialMode={mode ?? "signIn"}
           />
@@ -107,7 +106,7 @@ export default function MobileWelcome({
         paddingBottom: Math.max(bottom, 12),
       }}
     >
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <View style={s.header}>
         <View style={s.brand}>
           <Logo size={30} />
@@ -121,55 +120,31 @@ export default function MobileWelcome({
           style={({ pressed }) => [s.offline, { opacity: pressed ? 0.65 : 1 }]}
         >
           <Text style={s.offlineText}>Explore offline</Text>
-          <ArrowUpRight size={15} color="#C3C9BD" />
+          <ArrowUpRight size={15} color="#717781" />
         </Pressable>
       </View>
-      <View style={[s.hero, { paddingVertical: short ? 10 : 18 }]}>
-        <View
-          style={{
-            width: artSize,
-            height: artSize,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <View
-            style={[
-              s.mascotGround,
-              {
-                width: artSize * 0.92,
-                height: artSize * 0.92,
-                borderRadius: artSize,
-              },
-            ]}
-          />
-          <Image
-            source={mascotSources.welcome}
-            accessibilityLabel="INO mascot waving hello"
-            resizeMode="contain"
-            style={{ width: artSize * 1.12, height: artSize * 1.12 }}
-          />
-        </View>
-        <Text style={[s.eyebrow, { marginTop: short ? 12 : 18 }]}>
-          YOUR INTERNSHIP COMPANION
-        </Text>
+      <View style={[s.hero, { paddingVertical: short ? 12 : 20 }]}>
+        <Text style={s.eyebrow}>A LITTLE MORE ORGANIZED.</Text>
         <Text
           accessibilityRole="header"
           style={[
             s.title,
             {
-              fontSize: tight ? 34 : short ? 40 : 46,
-              lineHeight: tight ? 36 : short ? 43 : 49,
-              marginTop: short ? 10 : 14,
+              fontSize: tight ? 30 : short ? 35 : 41,
+              lineHeight: tight ? 33 : short ? 38 : 45,
+              marginTop: short ? 8 : 12,
             },
           ]}
         >
-          Make every{"\n"}day count.
+          Your internship,{"\n"}all together.
         </Text>
-        <Text style={[s.description, { marginTop: short ? 10 : 14 }]}>
-          Your hours, your lessons, your everyday spending. All together with
-          INO.
+        <Text style={[s.description, { marginTop: short ? 8 : 12 }]}>
+          Keep your hours, notes, and daily spending in one place. Make space
+          for what you learn.
         </Text>
+        <View style={{ marginTop: short ? 18 : 26 }}>
+          <WelcomePreview height={artSize} />
+        </View>
       </View>
       {error ? (
         <Text accessibilityLiveRegion="polite" style={s.error}>
@@ -187,10 +162,11 @@ export default function MobileWelcome({
             { minHeight: short ? 50 : 56, opacity: pressed || busy ? 0.75 : 1 },
           ]}
         >
-          <Mail color="#182017" size={19} />
-          <Text style={[s.buttonText, { color: "#182017" }]}>
+          <Mail color="#FFFFFF" size={19} />
+          <Text style={[s.buttonText, { color: "#FFFFFF" }]}>
             Continue with email
           </Text>
+          <ArrowRight size={17} color="#FFFFFF" />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -204,7 +180,7 @@ export default function MobileWelcome({
         >
           <GoogleMark />
           <Text style={s.buttonText}>
-            {busy ? "Signing in?" : "Continue with Google"}
+            {busy ? "Signing in..." : "Continue with Google"}
           </Text>
         </Pressable>
       </View>
@@ -226,7 +202,7 @@ export default function MobileWelcome({
   );
 }
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#141713" },
+  screen: { flex: 1, backgroundColor: "#FFFFFF" },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -236,7 +212,7 @@ const s = StyleSheet.create({
   brand: { flexDirection: "row", alignItems: "center", gap: 9 },
   wordmark: {
     fontFamily: font.medium,
-    color: "#F2F4ED",
+    color: "#171B22",
     fontSize: 25,
     letterSpacing: -1,
   },
@@ -247,28 +223,27 @@ const s = StyleSheet.create({
     alignItems: "center",
     paddingLeft: 12,
   },
-  offlineText: { fontFamily: font.regular, fontSize: 13, color: "#C3C9BD" },
-  hero: { flexGrow: 1, alignItems: "center", justifyContent: "center" },
-  mascotGround: { position: "absolute", backgroundColor: "#2B3527" },
+  offlineText: { fontFamily: font.regular, fontSize: 13, color: "#717781" },
+  hero: { flexGrow: 1, alignItems: "stretch", justifyContent: "center" },
   eyebrow: {
     fontFamily: font.medium,
     fontSize: 9,
-    letterSpacing: 2.1,
-    color: "#B6C9A9",
+    letterSpacing: 1.4,
+    color: "#717781",
   },
   title: {
     fontFamily: font.medium,
-    color: "#F2F4ED",
+    color: "#171B22",
     letterSpacing: -1.8,
-    textAlign: "center",
+    textAlign: "left",
   },
   description: {
     fontFamily: font.regular,
-    color: "#A8AFA0",
+    color: "#727984",
     fontSize: 14,
     lineHeight: 21,
-    textAlign: "center",
-    maxWidth: 290,
+    textAlign: "left",
+    maxWidth: 315,
   },
   button: {
     borderRadius: 16,
@@ -277,25 +252,25 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  primary: { backgroundColor: "#D0E5BA" },
+  primary: { backgroundColor: "#171B22" },
   google: {
-    backgroundColor: "#20251D",
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#363D31",
+    borderColor: "#E2E5EA",
   },
-  buttonText: { fontFamily: font.medium, color: "#F2F4ED", fontSize: 15 },
+  buttonText: { fontFamily: font.medium, color: "#171B22", fontSize: 15 },
   signup: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
   },
-  signupLabel: { fontFamily: font.regular, fontSize: 13, color: "#A8AFA0" },
+  signupLabel: { fontFamily: font.regular, fontSize: 13, color: "#737983" },
   signupButton: { minHeight: 44, justifyContent: "center" },
-  signupLink: { fontFamily: font.medium, fontSize: 13, color: "#D0E5BA" },
+  signupLink: { fontFamily: font.medium, fontSize: 13, color: "#171B22" },
   error: {
     fontFamily: font.regular,
-    color: "#F3AFA5",
+    color: "#AD3B35",
     fontSize: 13,
     lineHeight: 19,
     paddingBottom: 12,

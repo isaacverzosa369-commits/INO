@@ -1,7 +1,7 @@
 import GettingStarted, { FirstRunTutorial } from "./GettingStarted";
 import { useThemeTransition } from "./useThemeTransition";
 import { BlurTargetView, BlurView } from "expo-blur";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import WorkspaceSkeleton from "./WorkspaceSkeleton";
 import Pressable from "./SoundPressable";
 import { QuickActions, DockIcon } from "./QuickActions";
@@ -135,8 +135,8 @@ export default function InoApp() {
   const dockInset = width < 360 ? 10 : 18;
   const darkGlass = data.settings.theme === "dark";
   const glassTint = darkGlass
-    ? "rgba(23,25,31,0.75)"
-    : "rgba(255,255,255,0.68)";
+    ? "rgba(19,23,33,0.61)"
+    : "rgba(249,252,255,0.54)";
   const rim = darkGlass ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.92)";
   const dockWidth = Math.min(width, 480) - 2 * dockInset;
   const mid = dockWidth / 2;
@@ -331,7 +331,7 @@ export default function InoApp() {
     const selected = path === n.path;
     const icon = (
       <n.icon
-        color={selected ? (mobile ? t.text : t.inverse) : t.muted}
+        color={mobile && floating ? t.text : selected ? (mobile ? t.text : t.inverse) : t.muted}
         size={mobile ? 22 : 18}
         strokeWidth={selected ? (mobile ? 2.3 : 1.8) : 1.5}
       />
@@ -863,7 +863,9 @@ export default function InoApp() {
                         backgroundColor: glassTint,
                         clipPath: `path("${dockShape}")`,
                       }}
-                    />
+                    >
+                      <span data-ino-reflection="" />
+                    </div>
                   )}
                   {floating && Platform.OS !== "web" && (
                     <BlurView
@@ -871,7 +873,7 @@ export default function InoApp() {
                       blurTarget={blurTarget}
                       blurMethod="dimezisBlurViewSdk31Plus"
                       tint={darkGlass ? "dark" : "light"}
-                      intensity={65}
+                      intensity={58}
                       style={{
                         position: "absolute",
                         inset: 0,
@@ -879,6 +881,8 @@ export default function InoApp() {
                         borderRadius: 33,
                         borderWidth: 1,
                         borderColor: rim,
+                        borderTopWidth: 2,
+                        borderTopColor: "rgba(255,255,255,0.85)",
                         backgroundColor: glassTint,
                       }}
                     />
@@ -897,12 +901,21 @@ export default function InoApp() {
                         overflow: "visible",
                       }}
                     >
+                      <Defs>
+                        <LinearGradient id="liquidEdge" x1="0%" y1="0%" x2="15%" y2="100%">
+                          <Stop offset="0" stopColor="#fff" stopOpacity={0.98} />
+                          <Stop offset=".26" stopColor="#c5e3ff" stopOpacity={0.32} />
+                          <Stop offset=".55" stopColor="#6f8dad" stopOpacity={0.18} />
+                          <Stop offset=".8" stopColor="#fff" stopOpacity={0.72} />
+                          <Stop offset="1" stopColor="#9eb4cd" stopOpacity={0.52} />
+                        </LinearGradient>
+                      </Defs>
                       {[14, 10, 6, 2].map((size) => (
                         <Path
                           key={size}
                           d={dockShape}
                           transform="translate(0 4)"
-                          fill="#000"
+                          fill="none"
                           stroke="#000"
                           strokeWidth={size}
                           opacity={0.018}
@@ -911,8 +924,8 @@ export default function InoApp() {
                       <Path
                         d={dockShape}
                         fill="none"
-                        stroke={rim}
-                        strokeWidth={1}
+                        stroke="url(#liquidEdge)"
+                        strokeWidth={3}
                       />
                     </Svg>
                   )}
@@ -930,7 +943,7 @@ export default function InoApp() {
                     {floating ? (
                       <DockIcon active={profileActive} t={t}>
                         <UserRound
-                          color={profileActive ? t.text : t.muted}
+                          color={t.text}
                           size={22}
                           strokeWidth={profileActive ? 2.3 : 1.5}
                         />

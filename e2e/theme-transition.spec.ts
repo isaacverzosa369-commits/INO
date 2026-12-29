@@ -29,7 +29,7 @@ test("theme crossfades from both controls and skips motion when requested", asyn
   await button("Dark appearance").click();
   await expect(page.getByTestId("workspace-sidebar")).toHaveCSS(
     "background-color",
-    "rgba(23, 25, 31, 0.75)",
+    "rgba(19, 23, 33, 0.61)",
   );
   await expect(page.locator("body")).toHaveAttribute("data-fades", "2");
 });

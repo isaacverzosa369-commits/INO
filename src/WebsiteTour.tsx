@@ -1,3 +1,4 @@
+import ExpenseReplayFeaturePreview from "./ExpenseReplayFeaturePreview";
 import CalendarFeaturePreview from "./CalendarFeaturePreview";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -5,6 +6,7 @@ import {
   Check,
   Clock3,
   CalendarDays,
+  MapPin,
   FileText,
   NotebookPen,
   Wallet,
@@ -47,6 +49,15 @@ const tour = [
     copy: "See your attendance, journal entries, and expenses on one calendar. Choose a day to revisit the hours and moments you recorded.",
     detail: "Your internship, one day at a time.",
     number: "04",
+  },
+  {
+    id: "expense-replay",
+    label: "Expense replay",
+    icon: MapPin,
+    title: "Revisit where your money went.",
+    copy: "Add a location to your expenses, then replay your day on the map. Follow your purchases in order and see how the small stops add up.",
+    detail: "Your spending, connected to the places you visited.",
+    number: "05",
   },
 ];
 
@@ -326,8 +337,10 @@ function FeaturePreview({ selected }: { selected: number }) {
             ))}
           </div>
         </div>
-      ) : (
+      ) : selected === 3 ? (
         <CalendarFeaturePreview />
+      ) : (
+        <ExpenseReplayFeaturePreview />
       )}
     </div>
   );

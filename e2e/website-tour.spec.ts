@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("Quick start plays in view and supports sound, captions and chapter navigation", async ({
+test("Quick start plays in view and stays silent and shows app information without external video controls", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -13,22 +13,20 @@ test("Quick start plays in view and supports sound, captions and chapter navigat
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(0);
-  await controls.getByRole("button", { name: "Unmute" }).click();
-  await expect(video).toHaveJSProperty("muted", false);
-  await controls.getByRole("button", { name: "English captions" }).click();
-  await expect
-    .poll(() =>
-      video.evaluate((v: HTMLVideoElement) => v.textTracks[0].cues?.length),
-    )
-    .toBeGreaterThan(0);
-  const replay = page.getByRole("button", {
-    name: /Replay your day in Manila/,
-  });
-  await replay.click();
-  await expect(replay).toHaveAttribute("aria-current", "time");
-  await expect
-    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
-    .toBeGreaterThan(33);
+  await expect(controls).toHaveCount(0);
+  const toggle = page.locator(".quick-toggle");
+  await toggle.hover();
+  await expect(toggle).toBeEmpty();
+  await expect(toggle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.getByText("Video credits", { exact: true })).toHaveCount(0);
+  await expect(video).toHaveAttribute("src", "/quick-start/ino-app.mp4");
+  await expect(page.getByRole("group", { name: "Video chapters" })).toHaveCount(
+    0,
+  );
+  await expect(page.locator(".quick-about")).toContainText(
+    "Make every hour count.",
+  );
+  await expect(page.locator(".quick-about button")).toHaveCount(0);
   const leave = () =>
     page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const enter = () =>
@@ -39,7 +37,7 @@ test("Quick start plays in view and supports sound, captions and chapter navigat
   await expect(video).toHaveJSProperty("paused", true);
   await enter();
   await expect(video).toHaveJSProperty("paused", false);
-  await controls.getByRole("button", { name: "Pause video" }).click();
+  await page.getByRole("button", { name: "Pause walkthrough" }).click();
   await leave();
   await expect(video).not.toBeInViewport();
   await enter();
@@ -58,18 +56,17 @@ test("Quick start on phones waits for a tap with reduced motion", async ({
   await expect(video).toHaveJSProperty("paused", true);
   await page.getByRole("button", { name: "Start walkthrough" }).click();
   await expect(video).toHaveJSProperty("paused", false);
-  await page.getByRole("button", { name: /Replay your day in Manila/ }).click();
-  await expect(video).toBeInViewport({ ratio: 0.8 });
-  await expect
-    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
-    .toBeGreaterThan(33);
+  await expect(video).toHaveAttribute(
+    "poster",
+    "/quick-start/home-preview.jpg",
+  );
 });
 
 test("product tour, guide, and FAQs work with mouse and keyboard", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".feature-card")).toHaveCount(4);
+  await expect(page.locator(".feature-card")).toHaveCount(5);
   await expect(page.locator(".product-tour .tour-tabs")).toHaveCount(0);
   await page.locator("#feature-card-calendar").scrollIntoViewIfNeeded();
   await expect(

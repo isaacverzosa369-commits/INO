@@ -1,41 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  BatteryFull,
-  Captions,
-  Clock3,
-  FileText,
-  MapPin,
-  NotebookPen,
-  Pause,
-  Play,
-  Signal,
-  Volume2,
-  VolumeX,
-  Wallet,
-  Wifi,
-} from "lucide-react-native";
+import { BatteryFull, Signal, Wifi } from "lucide-react-native";
 import { quickStartCss } from "./quickStartStyles";
-
-const chapters = [
-  { start: 0, label: "Clock in and take a break", icon: Clock3 },
-  { start: 9.45, label: "Write a journal entry", icon: NotebookPen },
-  { start: 19.7, label: "Save an expense with a location", icon: Wallet },
-  { start: 33.8, label: "Replay your day in Manila", icon: MapPin },
-  { start: 55.8, label: "Export your time record", icon: FileText },
-];
-
-function timestamp(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
-}
 
 export default function QuickStartVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const wantsPlayback = useRef(true);
   const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
-  const [captions, setCaptions] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const [duration, setDuration] = useState(69.44);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -89,30 +59,15 @@ export default function QuickStartVideo() {
     }
   }
 
-  function jumpTo(start: number) {
-    const player = video.current!;
-    player.currentTime = start;
-    setElapsed(start);
-    if (player.paused) togglePlay();
-    const bounds = player.getBoundingClientRect();
-    if (bounds.top < 80 || bounds.bottom > window.innerHeight)
-      player.scrollIntoView({ block: "center" });
-  }
-
-  const playLabel = failed
-    ? "Retry video"
-    : playing
-      ? "Pause video"
-      : "Play video";
   return (
     <div className="quick-film">
       <style>{quickStartCss}</style>
       <div className="quick-intro">
-        <span>QUICK START</span>
-        <h2>A day with INO.</h2>
+        <span>MEET INO</span>
+        <h2>Your internship, in one place.</h2>
         <p>
-          Follow an intern’s day in Manila, from clock-in to the final report.
-          Pick a chapter to jump ahead.
+          INO brings your attendance, journal, expenses, and reports together,
+          so you can spend more time learning and less time keeping track.
         </p>
       </div>
       <div className="quick-phone">
@@ -127,130 +82,52 @@ export default function QuickStartVideo() {
           <video
             ref={video}
             aria-label="INO mobile walkthrough"
-            muted={muted}
+            muted
             loop
             playsInline
-            preload="none"
-            poster="/quick-start/preview.jpg"
-            src="/quick-start/ino.mp4"
+            preload="metadata"
+            poster="/quick-start/home-preview.jpg"
+            src="/quick-start/ino-app.mp4"
             onPlaying={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onError={() => setFailed(true)}
-            onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-            onTimeUpdate={(e) => setElapsed(e.currentTarget.currentTime)}
-            onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+          />
+          <button
+            className="quick-toggle"
+            type="button"
             onClick={togglePlay}
-          >
-            <track
-              kind="captions"
-              label="English"
-              srcLang="en"
-              src="/quick-start/ino-en.vtt"
-            />
-          </video>
-          {!playing && (
-            <button
-              className="quick-overlay"
-              type="button"
-              onClick={togglePlay}
-              aria-label={failed ? "Retry walkthrough" : "Start walkthrough"}
-            >
-              <Play size={24} fill="currentColor" />
-              {failed && "Retry"}
-            </button>
-          )}
+            aria-label={
+              failed
+                ? "Retry walkthrough"
+                : playing
+                  ? "Pause walkthrough"
+                  : "Start walkthrough"
+            }
+          />
         </div>
       </div>
-      <div className="quick-controls" role="group" aria-label="Video controls">
-        <button
-          type="button"
-          onClick={togglePlay}
-          aria-label={playLabel}
-          title={playLabel}
-        >
-          {playing ? (
-            <Pause size={17} fill="currentColor" />
-          ) : (
-            <Play size={17} fill="currentColor" />
-          )}
-        </button>
-        <span>{timestamp(elapsed)}</span>
-        <input
-          type="range"
-          aria-label="Video timeline"
-          style={
-            {
-              "--elapsed": `${(100 * elapsed) / duration}%`,
-            } as React.CSSProperties
-          }
-          aria-valuetext={`${timestamp(elapsed)} of ${timestamp(duration)}`}
-          min={0}
-          max={duration}
-          step={0.1}
-          value={elapsed}
-          onChange={(e) => {
-            video.current!.currentTime = e.currentTarget.valueAsNumber;
-            setElapsed(e.currentTarget.valueAsNumber);
-          }}
-        />
-        <span>{timestamp(duration)}</span>
-        <button
-          type="button"
-          aria-pressed={captions}
-          aria-label="English captions"
-          title="English captions"
-          onClick={() => {
-            video.current!.textTracks[0].mode = captions
-              ? "disabled"
-              : "showing";
-            setCaptions(!captions);
-          }}
-        >
-          <Captions size={21} />
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            video.current!.muted = !muted;
-            if (muted && video.current!.paused) togglePlay();
-          }}
-        >
-          {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-          {muted ? "Unmute" : "Mute"}
-        </button>
-      </div>
-      <div className="quick-chapters" role="group" aria-label="Video chapters">
-        {chapters.map(({ start, label, icon: Icon }, index) => (
-          <button
-            key={label}
-            type="button"
-            onClick={() => jumpTo(start)}
-            aria-current={
-              elapsed >= start &&
-              elapsed < (chapters[index + 1]?.start ?? Infinity)
-                ? "time"
-                : undefined
-            }
-          >
-            <span>
-              <Icon size={20} strokeWidth={1.65} />
-            </span>
-            {label}
-            <small>{timestamp(start)}</small>
-          </button>
-        ))}
-        <details>
-          <summary>Video credits</summary>
-          Fictional internship and purchases. AI narration. Music by{" "}
-          <a href="https://ende.app/en">Sascha Ende</a>, “Happy Beats / Business
-          Moves Vol. 1” (excerpt mixed with narration and effects,{" "}
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
-          Map data ©{" "}
-          <a href="https://www.openstreetmap.org/copyright">
-            OpenStreetMap contributors
-          </a>
-          . Tiles by OpenFreeMap and OpenMapTiles.
-        </details>
+      <div className="quick-about">
+        <div>
+          <h3>Make every hour count.</h3>
+          <p>
+            Clock in, take a break, and see your progress toward your required
+            internship hours.
+          </p>
+        </div>
+        <div>
+          <h3>Keep the lessons with you.</h3>
+          <p>
+            Give your everyday experiences a place in your journal, from your
+            first task to your latest discovery.
+          </p>
+        </div>
+        <div>
+          <h3>Bring the details together.</h3>
+          <p>
+            Record your spending, revisit expenses on the map, and export your
+            time record when it is time to report.
+          </p>
+        </div>
       </div>
     </div>
   );

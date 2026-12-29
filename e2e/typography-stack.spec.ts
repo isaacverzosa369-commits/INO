@@ -10,12 +10,12 @@ test("full feature cards overlap and narrow like the reference", async ({
   const tour = page.locator(".product-tour");
   await expect(tour).toHaveAttribute("data-stacked", "true");
   const first = page.locator("#feature-card-attendance"),
-    last = page.locator("#feature-card-calendar");
+    last = page.locator("#feature-card-expense-replay");
   const initial = (await first.boundingBox())!.width;
   expect(initial).toBeGreaterThan(1100);
   const target = await page
-    .locator("#feature-calendar")
-    .evaluate((e) => e.getBoundingClientRect().top + scrollY - 132);
+    .locator("#feature-expense-replay")
+    .evaluate((e) => e.getBoundingClientRect().top + scrollY - 144);
   await page.evaluate(
     (y) => window.scrollTo({ top: y, behavior: "instant" }),
     target,
@@ -24,14 +24,14 @@ test("full feature cards overlap and narrow like the reference", async ({
     .poll(async () => (await first.boundingBox())!.width / initial)
     .toBeLessThan(0.94);
   await expect
-    .poll(async () => Math.abs((await last.boundingBox())!.y - 132))
+    .poll(async () => Math.abs((await last.boundingBox())!.y - 144))
     .toBeLessThan(3);
   await expect
     .poll(async () => Math.abs((await first.boundingBox())!.y - 96))
     .toBeLessThan(3);
   await page.screenshot({ path: "artifacts/full-card-stack-desktop.png" });
   await expect(tour.locator(".tour-tabs")).toHaveCount(0);
-  await expect(page.locator(".feature-card")).toHaveCount(4);
+  await expect(page.locator(".feature-card")).toHaveCount(5);
   const back = await page
     .locator("#feature-attendance")
     .evaluate((e) => e.getBoundingClientRect().top + scrollY - 360);
@@ -61,7 +61,7 @@ test("reduced motion keeps every feature card readable without stacking", async 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".feature-card")).toHaveCount(4);
+  await expect(page.locator(".feature-card")).toHaveCount(5);
   await expect(page.locator(".feature-card").first()).toHaveCSS(
     "position",
     "relative",
@@ -69,6 +69,13 @@ test("reduced motion keeps every feature card readable without stacking", async 
   await expect(page.locator("#feature-card-calendar")).toContainText(
     "A month in view.",
   );
+  await expect(page.locator("#feature-card-expense-replay")).toContainText(
+    "Your day, mapped.",
+  );
+  await page.locator("#feature-card-expense-replay").scrollIntoViewIfNeeded();
+  await expect(
+    page.locator("#feature-card-expense-replay img"),
+  ).toHaveJSProperty("complete", true);
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
 });
 test("DM Sans is used on homepage, login, workspace, and printed reports", async ({

@@ -4,12 +4,12 @@ export const quickStartCss = `
 .download-site main #guide {padding-top:116px;scroll-margin-top:-96px}
 .quick-film {
   display:grid;
-  grid-template-areas:"phone intro" "phone controls" "phone chapters";
-  grid-template-columns:minmax(0,380px) minmax(0,530px);
-  grid-template-rows:auto min-content auto;
+  grid-template-areas:"phone intro" "phone description";
+  grid-template-columns:minmax(0,380px) minmax(0,600px);
+  grid-template-rows:auto auto;
   align-items:center;
   justify-content:center;
-  column-gap:clamp(40px,4vw,76px);
+  column-gap:clamp(40px,4vw,64px);
   margin-bottom:clamp(72px,9vw,140px);
 }
 .quick-intro {grid-area:intro;align-self:end}
@@ -35,60 +35,21 @@ export const quickStartCss = `
 .quick-status b {margin-right:auto;letter-spacing:-.04em}
 .quick-status i {position:absolute;left:50%;transform:translateX(-50%);width:29%;height:8cqw;border-radius:50px;background:#070707}
 .quick-status i::after {content:"";position:absolute;right:6%;top:25%;width:4cqw;height:4cqw;border-radius:50%;background:radial-gradient(circle at 65% 35%,#373653,#0c0e15 50%,#171717)}
-.quick-display video {display:block;aspect-ratio:624/1352;width:100%;cursor:pointer}
+.quick-display video {display:block;aspect-ratio:624/1352;width:100%;cursor:default}
 .quick-display video::cue {font:500 14px "DM Sans",sans-serif;background:#151515eb;color:#fff}
-.download-site .quick-overlay {position:absolute;inset:0;margin:auto;width:66px;height:66px;border-radius:50%;border:1px solid #fff6;background:#161616eb;color:white;display:grid;place-content:center;font-size:12px;box-shadow:0 6px 22px #0003}
-.quick-controls {grid-area:controls;display:flex;align-items:center;gap:12px;margin:22px 0;font-size:13px;font-variant-numeric:tabular-nums}
-.quick-controls button {border:none;display:flex;align-items:center;justify-content:center;background:transparent;border-radius:50%;width:40px;height:40px;flex-shrink:0;padding:0}
-.quick-controls button:first-child,.quick-controls button[aria-pressed=true] {background:var(--ink);color:white}
-.quick-controls button:last-child {width:100px;gap:7px;background:var(--surface-raised);border-radius:24px;font-weight:500}
-.quick-controls input {flex:1;width:0;min-width:0;height:32px;margin:0;accent-color:var(--ink);cursor:pointer}
-.quick-controls input::-webkit-slider-runnable-track {height:4px;border-radius:8px;background:linear-gradient(to right,#171717 var(--elapsed),#deded8 var(--elapsed))}
-.quick-controls input::-webkit-slider-thumb {margin-top:-6px}
-.quick-controls input:focus-visible {outline:2px solid var(--ink);outline-offset:2px}
-.quick-chapters {grid-area:chapters;align-self:start;display:grid;gap:10px}
-.quick-chapters button {
-  display:flex;align-items:center;gap:15px;
-  padding:13px 22px 13px 14px;
-  border:1px solid #eaeae5;border-radius:21px;background:white;
-  font-size:clamp(15px,1.3vw,18px);text-align:left;letter-spacing:-.02em;
-  transition:border-color .25s,transform .25s,box-shadow .25s;
-}
-.quick-chapters span {display:grid;place-items:center;background:var(--surface);width:40px;height:40px;flex:none;border-radius:14px;transition:background .25s,color .25s}
-.quick-chapters small {margin-left:auto;font-size:13px;color:var(--mist);font-variant-numeric:tabular-nums}
-.quick-chapters details {font-size:12px;color:var(--mist);line-height:1.6}
-.quick-chapters summary {cursor:pointer;width:fit-content;padding:5px 0}
-.download-site .quick-chapters a {text-decoration:underline}
-.quick-chapters button[aria-current] {border-color:#c4c4bc;box-shadow:0 6px 20px -10px #17171724}
-.quick-chapters button[aria-current] span {background:var(--ink);color:white}
-.quick-film button svg {color:inherit;stroke:currentColor}
-@media(hover:hover) {
-  .quick-chapters button:hover {transform:translateY(-2px);border-color:#a5a59f}
-  .quick-controls button:hover {box-shadow:0 0 0 3px #17171718}
-}
+.download-site .quick-toggle {position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:transparent;color:inherit;cursor:default;box-shadow:none}
+.quick-about {grid-area:description;align-self:start;display:grid;gap:24px;margin-top:30px}
+.download-site .quick-about h3 {font-size:20px;font-weight:500;line-height:1.3;letter-spacing:-.025em;margin:0 0 7px}
+.quick-about p {font-size:16px;line-height:1.65;color:var(--mist);max-width:35em}
 @media(max-width:950px) {
   .quick-film {grid-template-columns:minmax(250px, .8fr) 1.2fr;column-gap:32px}
-  .quick-controls {gap:6px}
-  .quick-chapters button {padding:10px 14px;gap:12px}
 }
 @media(max-width:740px) {
   .download-site main #guide {padding-top:98px}
-  .quick-film {grid-template-areas:"intro" "phone" "controls" "chapters";grid-template-columns:minmax(0,440px);grid-template-rows:auto}
+  .quick-film {grid-template-areas:"intro" "phone" "description";grid-template-columns:minmax(0,440px);grid-template-rows:auto}
   .quick-intro {text-align:center;margin-bottom:22px}
   .download-site .quick-intro h2 {margin:8px 0}
   .quick-intro p {font-size:15px}
   .quick-phone {width:min(88%,clamp(212px,27svh,280px))}
-  .quick-controls {margin:24px 0 18px;gap:8px}
-  .quick-controls button:last-child {width:90px}
-  .quick-chapters button {font-size:15px}
-}
-@media(max-width:375px) {
-  .quick-controls {gap:5px}
-  .quick-controls span:nth-of-type(2) {display:none}
-  .quick-chapters button {font-size:14px;gap:9px}
-}
-@media(prefers-reduced-motion:reduce) {
-  .quick-chapters button,.quick-chapters span {transition:none}
-  .quick-chapters button:hover {transform:none}
 }
 `;

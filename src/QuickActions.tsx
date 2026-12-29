@@ -10,6 +10,7 @@ import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withTiming,
   withSpring,
   ReduceMotion,
@@ -124,15 +125,24 @@ export function QuickActions({
   const { width, height } = useWindowDimensions();
   const reduced = useReducedMotion();
   const progress = useSharedValue(reduced ? 1 : 0);
+  const journal = useSharedValue(reduced ? 1 : 0);
+  const transaction = useSharedValue(reduced ? 1 : 0);
+  const manual = useSharedValue(reduced ? 1 : 0);
+  const choices = { journal, transaction, manual };
   const closing = useRef(false);
   useEffect(() => {
-    if (!reduced)
-      progress.value = withSpring(1, {
+    if (reduced || closing.current) return;
+    const spring = () =>
+      withSpring(1, {
         duration: 300,
         dampingRatio: 0.8,
         reduceMotion: ReduceMotion.System,
       });
-  }, [progress, reduced]);
+    progress.set(spring());
+    journal.set(spring());
+    transaction.set(withDelay(120, spring()));
+    manual.set(withDelay(240, spring()));
+  }, [progress, journal, transaction, manual, reduced]);
   const shade = useAnimatedStyle(() => ({ opacity: progress.value }));
   const rotation = useAnimatedStyle(() => ({
     transform: [{ rotate: progress.value * 45 + "deg" }],
@@ -143,6 +153,10 @@ export function QuickActions({
     if (reduced) {
       finish(mode);
       return;
+    }
+    // Replacing delayed springs also cancels choices that have yet to appear.
+    for (const choice of Object.values(choices)) {
+      choice.set(withTiming(0, { duration: 150, easing: ease }));
     }
     progress.value = withTiming(
       0,
@@ -190,7 +204,7 @@ export function QuickActions({
               key={action.mode}
               action={action}
               index={index}
-              progress={progress}
+              progress={choices[action.mode]}
               spread={Math.min(122, (width - 118) / 2)}
               t={t}
               onPress={() => close(action.mode)}

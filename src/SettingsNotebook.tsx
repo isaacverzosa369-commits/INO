@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   Sun,
   Volume2,
-  LogOut,
 } from "lucide-react-native";
 import Pressable from "./SoundPressable";
 import CloudAccount from "./CloudAccount";
@@ -40,8 +39,6 @@ export default function SettingsNotebook({
     open,
     notify,
     saving,
-    leaving,
-    leaveWorkspace,
   } = useApp();
   const session = useStore((state) => state.session);
   const s = styles(t);
@@ -170,39 +167,6 @@ export default function SettingsNotebook({
                 <ChevronRight size={18} color={t.muted} />
               )}
             </Pressable>
-            <Text
-              style={[
-                s.small,
-                {
-                  fontSize: 12,
-                  lineHeight: 20,
-                  marginTop: 13,
-                  marginBottom: 16,
-                },
-              ]}
-            >
-              {session
-                ? "Sign out of this device to switch accounts. Your saved records remain in their account cache."
-                : "Having an account does not sign you in automatically. Sign in above, or leave local mode to return to the welcome screen."}
-            </Text>
-            <Button
-              t={t}
-              kind="outline"
-              icon={LogOut}
-              disabled={leaving || saving}
-              onPress={leaveWorkspace}
-            >
-              {leaving
-                ? "Leaving..."
-                : session
-                  ? "Sign out"
-                  : "Leave local workspace"}
-            </Button>
-            {!session && (
-              <Text style={[s.small, { fontSize: 11, marginTop: 10 }]}>
-                Leaving keeps your local records on this device.
-              </Text>
-            )}
             {account && (
               <View
                 style={{

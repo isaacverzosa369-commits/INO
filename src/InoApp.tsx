@@ -32,12 +32,10 @@ import {
   ArrowUpRight,
   CalendarDays,
   Check,
-  ChevronDown,
   ChevronRight,
   Clock3,
   FileText,
   House,
-  LogOut,
   UserRound,
   Moon,
   NotebookPen,
@@ -601,7 +599,7 @@ export default function InoApp() {
                 {...(Platform.OS === "web"
                   ? { title: "Workspace profile" }
                   : {})}
-                onPress={() => open("setup")}
+                onPress={() => go("/profile")}
                 style={[
                   s.row,
                   {
@@ -643,11 +641,11 @@ export default function InoApp() {
                       {data.settings.name || "Your workspace"}
                     </Text>
                     <Text style={[s.small, { fontSize: 10 }]}>
-                      {data.settings.position || "Student intern"}
+                      View profile
                     </Text>
                   </View>
                 )}
-                {!sidebarCollapsed && <ChevronDown size={12} color={t.muted} />}
+                {!sidebarCollapsed && <ChevronRight size={12} color={t.muted} />}
               </Pressable>
             </View>
           </Animated.View>
@@ -715,36 +713,6 @@ export default function InoApp() {
                 </Text>
               )}
 
-              {!compact && !profileActive && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    session ? "Sign out" : "Leave local workspace"
-                  }
-                  disabled={leaving || saving}
-                  onPress={leaveWorkspace}
-                  style={[
-                    s.row,
-                    {
-                      minHeight: 44,
-                      minWidth: 44,
-                      justifyContent: "center",
-                      paddingHorizontal: 12,
-                      opacity: leaving || saving ? 0.5 : 1,
-                    },
-                  ]}
-                >
-                  <LogOut size={18} color={t.text} />
-
-                  <Text style={[s.body, { fontSize: 12 }]}>
-                    {leaving
-                      ? "Leaving..."
-                      : session
-                        ? "Sign out"
-                        : "Leave local workspace"}
-                  </Text>
-                </Pressable>
-              )}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Toggle theme"

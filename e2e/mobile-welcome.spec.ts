@@ -63,7 +63,14 @@ test("Profile signs out only the current device", async ({ page }) => {
   await button("Sign in").click();
   await button("Profile").click({ timeout: 6000 });
   await expect(button("Sign out")).toBeInViewport();
+  await button("Settings").click();
+  await button("Sign in and sync").click();
+  await expect(button("Sign out")).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await button("Workspace profile").click();
+  await expect(button("Sign out")).toBeInViewport();
   await button("Sign out").click();
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(button("Continue with email")).toBeVisible();
   expect(scope).toBe("local");
 });

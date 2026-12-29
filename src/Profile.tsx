@@ -172,7 +172,7 @@ export default function Profile({
           </Text>
         )}
       </Pressable>
-      <View style={{ alignItems: "center", gap: 6 }}>
+      <View style={{ gap: 6 }}>
         <Button
           t={t}
           kind="outline"

@@ -100,6 +100,7 @@ test("Google OAuth uses PKCE, exchanges the callback and opens the private works
   await page
     .getByRole("button", { name: "Continue with Google", exact: true })
     .click();
+  await page.getByRole("button", { name: "Workspace profile" }).click();
   await expect(
     page.getByRole("button", { name: "Sign out", exact: true }),
   ).toBeVisible();

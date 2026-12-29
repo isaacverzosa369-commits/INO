@@ -3,7 +3,6 @@ import { Alert, Platform, Text, View } from "react-native";
 import * as Linking from "expo-linking";
 import {
   Cloud,
-  LogOut,
   RefreshCw,
   ShieldCheck,
   Upload,
@@ -244,26 +243,9 @@ export default function CloudAccount({
             >
               Import local records
             </Button>
-            <Button
-              t={t}
-              kind="quiet"
-              icon={LogOut}
-              disabled={working}
-              onPress={() =>
-                perform(async () => {
-                  const { error } = await supabase!.auth.signOut({
-                    scope: "local",
-                  });
-                  if (error) throw error;
-                })
-              }
-            >
-              Sign out
-            </Button>
           </View>
           <Text style={[s.small, { marginTop: 16, lineHeight: 20 }]}>
-            Each account has its own offline cache. Signing out keeps
-            unsynchronized records on this device.
+            Each account keeps its own offline records on this device.
           </Text>
         </>
       ) : confirmationEmail ? (

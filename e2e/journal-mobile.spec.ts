@@ -75,7 +75,7 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
   await expect(page).toHaveURL(/settings$/);
   await expect(
     page.getByRole("button", { name: "Leave local workspace" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   for (const name of ["Expenses", "Reports"]) {
     await page.getByRole("button", { name: "Overview", exact: true }).click();
     await page

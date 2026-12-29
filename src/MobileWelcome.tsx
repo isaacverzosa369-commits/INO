@@ -239,7 +239,7 @@ const s = StyleSheet.create({
   },
   description: {
     fontFamily: font.regular,
-    color: "#727984",
+    color: "#6A7280",
     fontSize: 14,
     lineHeight: 21,
     textAlign: "left",
@@ -265,7 +265,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
   },
-  signupLabel: { fontFamily: font.regular, fontSize: 13, color: "#737983" },
+  signupLabel: { fontFamily: font.regular, fontSize: 13, color: "#6A7280" },
   signupButton: { minHeight: 44, justifyContent: "center" },
   signupLink: { fontFamily: font.medium, fontSize: 13, color: "#171B22" },
   error: {

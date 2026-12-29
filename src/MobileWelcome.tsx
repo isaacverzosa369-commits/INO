@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   View,
   Text,
   StyleSheet,
@@ -16,6 +15,8 @@ import WelcomePreview from "./WelcomePreview";
 import { readOAuthRedirectError, signInWithGoogle } from "./googleAuth";
 import { useStore } from "./store";
 import CloudAccount from "./CloudAccount";
+import Animated from "react-native-reanimated";
+import { formEntrance, pageEntrance } from "./pageMotion";
 import Pressable from "./SoundPressable";
 import GoogleMark from "./GoogleMark";
 
@@ -55,7 +56,8 @@ export default function MobileWelcome({
         style={{ flex: 1, backgroundColor: themes.light.bg }}
       >
         <StatusBar style="dark" />
-        <ScrollView
+        <Animated.ScrollView
+          entering={formEntrance}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             paddingTop: top + 12,
@@ -89,11 +91,12 @@ export default function MobileWelcome({
             welcome
             initialMode={mode ?? "signIn"}
           />
-        </ScrollView>
+        </Animated.ScrollView>
       </KeyboardAvoidingView>
     );
   return (
-    <ScrollView
+    <Animated.ScrollView
+      entering={pageEntrance}
       testID="mobile-welcome"
       style={s.screen}
       contentContainerStyle={{
@@ -198,7 +201,7 @@ export default function MobileWelcome({
           <Text style={s.signupLink}>Create an account</Text>
         </Pressable>
       </View>
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 const s = StyleSheet.create({

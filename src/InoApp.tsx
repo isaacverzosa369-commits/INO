@@ -11,6 +11,7 @@ import AuthWelcome from "./AuthWelcome";
 import { migrateLocalSession } from "./legacyMigration";
 import { completeNativeAuthCallback } from "./googleAuth";
 import React, { useEffect, useState } from "react";
+import { pageEntrance } from "./pageMotion";
 import Animated, {
   Easing,
   LinearTransition,
@@ -20,7 +21,6 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
-  ScrollView,
   Text,
   View,
   useWindowDimensions,
@@ -776,8 +776,9 @@ export default function InoApp() {
               </Pressable>
             </View>
           </View>
-          <ScrollView
-            key={tourPath ?? (profileActive ? "profile" : "workspace")}
+          <Animated.ScrollView
+            key={path}
+            entering={pageEntrance}
             contentContainerStyle={{
               padding: compact ? 20 : 32,
               paddingTop: compact ? 8 : 38,
@@ -829,7 +830,7 @@ export default function InoApp() {
                 )}
               </View>
             )}
-          </ScrollView>
+          </Animated.ScrollView>
           {!desktop && (
             <>
               <View

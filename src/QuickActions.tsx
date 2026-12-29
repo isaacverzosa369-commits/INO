@@ -259,23 +259,17 @@ export function DockIcon({
   t: Theme;
   children: React.ReactNode;
 }) {
-  const dark = t.action === "#FFFFFF";
   const selected = useSharedValue(active ? 1 : 0);
   useEffect(() => {
-    selected.set(
-      withSpring(active ? 1 : 0, {
-        duration: 400,
-        dampingRatio: 0.8,
-        reduceMotion: ReduceMotion.System,
-      }),
-    );
+    selected.value = withTiming(active ? 1 : 0, {
+      duration: 180,
+      easing: ease,
+      reduceMotion: ReduceMotion.System,
+    });
   }, [active, selected]);
   const style = useAnimatedStyle(() => ({
-    opacity: Math.max(0, Math.min(1, selected.get())),
-    transform: [
-      { scaleX: 1.36 - 0.36 * selected.get() },
-      { scaleY: 0.6 + 0.4 * selected.get() },
-    ],
+    opacity: selected.value,
+    transform: [{ scale: 0.65 + 0.35 * selected.value }],
   }));
   return (
     <View
@@ -289,17 +283,7 @@ export function DockIcon({
       <Animated.View
         style={[
           StyleSheet.absoluteFill,
-          {
-            borderRadius: 22,
-            backgroundColor: dark
-              ? "rgba(214,234,255,0.22)"
-              : "rgba(255,255,255,0.74)",
-            borderWidth: 1,
-            borderColor: dark ? "rgba(255,255,255,0.36)" : "#FFFFFF",
-            borderTopWidth: 2,
-            borderTopColor: "rgba(255,255,255,0.95)",
-            boxShadow: "0px 3px 9px rgba(29,53,91,0.24)",
-          },
+          { borderRadius: 22, backgroundColor: t.tint },
           style,
         ]}
       />

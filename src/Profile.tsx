@@ -8,11 +8,12 @@ import {
   GraduationCap,
   BriefcaseBusiness,
   Clock3,
+  LogOut,
   Pencil,
   Settings2,
 } from "lucide-react-native";
 import { useApp } from "./shared";
-import { styles, font } from "./ui";
+import { Button, styles, font } from "./ui";
 import Pressable from "./SoundPressable";
 import { mascotSources } from "./mascots";
 
@@ -29,7 +30,17 @@ export default function Profile({
   percent: number;
   signedIn: boolean;
 }) {
-  const { data, t, compact, go, open, startTutorial } = useApp();
+  const {
+    data,
+    t,
+    compact,
+    go,
+    open,
+    startTutorial,
+    leaveWorkspace,
+    leaving,
+    saving,
+  } = useApp();
   const s = styles(t);
   const { company, position, school, requiredHours, program, bio, dailyHours } =
     data.settings;
@@ -161,6 +172,26 @@ export default function Profile({
           </Text>
         )}
       </Pressable>
+      <View style={{ alignItems: "center", gap: 6 }}>
+        <Button
+          t={t}
+          kind="outline"
+          icon={LogOut}
+          disabled={leaving || saving}
+          onPress={leaveWorkspace}
+        >
+          {leaving
+            ? "Leaving..."
+            : signedIn
+              ? "Sign out"
+              : "Leave local workspace"}
+        </Button>
+        <Text style={[s.small, { textAlign: "center" }]}>
+          {signedIn
+            ? "Signs you out on this device only."
+            : "Your records stay on this device."}
+        </Text>
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="View attendance progress"

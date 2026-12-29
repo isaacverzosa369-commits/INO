@@ -715,7 +715,7 @@ export default function InoApp() {
                 </Text>
               )}
 
-              {!compact && (
+              {!compact && !profileActive && (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={

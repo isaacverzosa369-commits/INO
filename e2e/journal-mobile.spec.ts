@@ -57,7 +57,7 @@ test("mobile tools stay reachable and journal drafts survive editing and reload"
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Leave local workspace" }),
-  ).toHaveCount(0);
+  ).toBeInViewport();
   await page.screenshot({ path: "artifacts/profile-details.png" });
   await page.setViewportSize({ width: 320, height: 640 });
   await expect(
